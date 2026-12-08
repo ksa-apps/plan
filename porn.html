@@ -321,7 +321,7 @@ if(PIXEL_ID){
 }
 const track=(ev,data,custom)=>{try{if(window.fbq)fbq(custom?'trackCustom':'track',ev,Object.assign({funnel:FUNNEL},data||{}))}catch(e){}};
 const sendLead=extra=>{if(!LEAD_ENDPOINT)return;try{fetch(LEAD_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({funnel:FUNNEL,time:new Date().toString(),page:location.href},state,extra||{}))})}catch(e){}};
-let started=false;const start=()=>{if(!started){started=true;track('quiz_start',{},true)}};
+let started=false;const start=()=>{if(!started){started=true;track('quiz_start',{},true);track('CustomizeProduct',{step:'quiz_start'})}};
 
 /* ---- progress ---- */
 function progress(){
@@ -383,13 +383,13 @@ function render(){
  }else if(s.type==='gate'){
   h=`<h1>${s.title}</h1><p class="sub">${s.sub}</p><form id="cap" novalidate><input class="field ltr" id="contact" ${s.email?'type="email"':'type="text" inputmode="email"'} autocomplete="email" placeholder="${s.ph}" aria-label="${s.ph}" value="${esc(state.contact||'')}"><div class="err" id="err"></div><p class="lock">🔒 ${s.lockline||'بياناتك سرية ولن نشاركها مع أي جهة.'}</p><button class="cta" type="submit">${s.btn}</button></form>`;
  }else if(s.type==='result'){
-  track('quiz_complete',{},true);
+  track('quiz_complete',{},true);track('CompleteRegistration',{step:'quiz_complete'});
   h=cfg.result(state)+dock('احصل على خطتي');
  }else if(s.type==='price'){
   const code=state.name?`${state.name}-إطلاق`:'';
   h=`<div class="promo"><span>🎁 خصم الإطلاق محجوز لك</span></div><h2 style="text-align:center">${s.q}</h2>${code?`<div class="code"><span>كود الخصم المطبق</span><b>${esc(code)}</b></div>`:''}${planCards(s.plans)}${s.note?`<p class="note" style="text-align:center">${s.note}</p>`:''}`;
  }else if(s.type==='paywall'){
-  track('quiz_complete',{},true);
+  track('quiz_complete',{},true);track('CompleteRegistration',{step:'quiz_complete'});
   const code=state.name?`${state.name}-إطلاق`:'إطلاق';
   h=`<div class="promo"><span>🎁 خصم الإطلاق محجوز لك</span><button id="jump">متابعة</button></div><div class="splash" style="width:min(220px,60vw)" aria-hidden="true">${img(s.img,s.fb)}</div><h1>${s.title}</h1>${cfg.result(state)}<div class="code"><span>كود الخصم المطبق</span><b>${esc(code)}</b></div><h2 id="plans" style="text-align:center">اختر خطتك</h2>${planCards(cfg.plans)}`;
  }else if(s.type==='capture'){
