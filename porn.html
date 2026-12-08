@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحكم ٩٠ يوم</title>
+<meta name="claude:search" content="A mobile Arabic quiz funnel in the style of top app onboardings: one question per screen, section labels, a progress bar, an analysis screen with pop-up questions, an email gate, a personal result and a plans screen that ends on an honest early-access waitlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Noto+Naskh+Arabic:wght@600;700&family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: each funnel borrows the mood of the winner it follows
+   IDEA: a native app's first-run flow, one decision per screen
+   PICTURE: the current card; hero images where the winners use them
+   COLOUR and TYPE: theme set per funnel (Livra night, Gracen cream, Calm white, Saudi green)
+   LAYOUT: single centred column, max 480px, sticky header with progress */
+:root{--bg:#fff;--card:#fff;--ink:#16171a;--muted:#5d6168;--line:#e3e1dc;--acc:#1d6fd6;--cta:#1d6fd6;--ctaInk:#fff;--soft:rgb(29 111 214/.1);--hf:"IBM Plex Sans Arabic",Tahoma,sans-serif;--bf:"IBM Plex Sans Arabic",Tahoma,sans-serif;--r:16px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--bf);overflow-x:clip;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.t-livra{--bg:#06051a;--card:#141233;--ink:#f3f2ff;--muted:#a9a6c9;--line:#2a2752;--acc:#8b7bff;--cta:linear-gradient(90deg,#8b6bff,#36d1c4);--soft:rgb(139 123 255/.14);--hf:"Noto Naskh Arabic",Georgia,serif;--r:14px}
+.t-gracen{--bg:#fbf7f1;--card:#ffffff;--ink:#1b2621;--muted:#5f6b65;--line:#ece6dc;--acc:#1f4b3b;--cta:#1f4b3b;--soft:rgb(31 75 59/.08);--hf:"Cairo","IBM Plex Sans Arabic",sans-serif;--r:14px}
+.t-calm{--bg:#ffffff;--card:#ffffff;--ink:#1e2430;--muted:#5d6676;--line:#dfe3ea;--acc:#4f6fd6;--cta:#4f6fd6;--soft:rgb(79 111 214/.08);--r:12px}
+.t-ksa{--bg:#f4f7f5;--card:#ffffff;--ink:#11231a;--muted:#55665d;--line:#dde6e0;--acc:#0b7a44;--cta:#0b7a44;--soft:rgb(11 122 68/.09);--hf:"Cairo","IBM Plex Sans Arabic",sans-serif;--r:14px}
+.top{position:sticky;top:0;z-index:3;background:var(--bg)}
+.bar{max-width:480px;margin:0 auto;display:grid;grid-template-columns:72px 1fr 72px;align-items:center;padding:10px 12px 6px}
+.back{justify-self:start;border:0;background:none;color:var(--muted);font:inherit;font-size:15px;padding:8px;min-height:44px;cursor:pointer}
+.back[hidden]{visibility:hidden;display:block}
+.brand{justify-self:center;font:700 19px var(--hf);color:var(--acc);letter-spacing:0}
+.t-livra .brand{background:linear-gradient(90deg,#a48bff,#36d1c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.count{justify-self:end;font-size:13px;color:var(--muted);white-space:nowrap}
+.track{max-width:480px;margin:0 auto;height:4px;background:var(--line);position:relative}
+.t-gracen .track,.t-ksa .track{height:5px;border-radius:9px;max-width:440px;margin-top:4px}
+.fill{height:100%;width:0;background:var(--acc);transition:width .35s;border-radius:9px}
+.t-livra .fill{background:linear-gradient(90deg,#8b6bff,#36d1c4)}
+.dot{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--line);transform:translate(50%,-50%)}
+.dot.on{background:var(--acc);border-color:var(--acc)}
+main{max-width:480px;margin:0 auto;padding:6px 18px 110px}
+.screen{animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sec{margin:16px 0 0;text-align:center;font-size:12px;font-weight:700;color:var(--acc)}
+h1{font:700 clamp(26px,7vw,32px)/1.3 var(--hf);margin:14px 0 8px;text-wrap:balance}
+h2{font:700 23px/1.45 var(--hf);margin:16px 0 6px;text-wrap:balance}
+.t-gracen h1,.t-gracen h2,.t-calm h1,.t-ksa h1{text-align:center}
+.sub{color:var(--muted);margin:0 0 16px}
+.t-gracen .sub,.t-calm .sub{text-align:center}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:13px 16px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:500;text-align:start;cursor:pointer;transition:border-color .15s,background .15s}
+.t-gracen .opt{border:1px solid var(--line);box-shadow:0 1px 3px rgb(0 0 0/.05)}
+.opt:hover{border-color:var(--acc)}
+.opt:focus-visible,.cta:focus-visible,input:focus-visible,.age:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt.on{border-color:var(--acc);background:var(--soft)}
+.opt .ic{flex:none;font-size:20px}
+.opt .txt{flex:1}
+.opt .rad{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #b9c0bb;display:grid;place-items:center}
+.opt.on .rad{border-color:var(--acc)}.opt.on .rad::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.opt .box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:#fff}
+.opt.on .box{background:var(--acc);border-color:var(--acc)}
+.opt.right{border-color:#1f9d55;background:rgb(31 157 85/.12)}
+.opt.wrong{border-color:#d63b3b;background:rgb(214 59 59/.1)}
+.opt[disabled]{cursor:default}
+.dock{position:fixed;inset:auto 0 0 0;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:2}
+.dock .cta{max-width:444px;margin:0 auto}
+.cta{display:block;width:100%;min-height:54px;margin-top:18px;border:0;border-radius:var(--r);background:var(--cta);color:var(--ctaInk);font:700 17px var(--bf);cursor:pointer}
+.t-gracen .cta{border-radius:99px}
+.t-livra .cta{box-shadow:0 6px 24px rgb(110 110 255/.35)}
+.cta[disabled]{opacity:.35;cursor:default}
+.link{display:block;margin:12px auto 0;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;min-height:44px}
+.hero{width:100%;aspect-ratio:4/3;border-radius:20px;overflow:hidden;margin:8px 0 4px;background:var(--soft);display:grid;place-items:center;font-size:72px}
+.hero img,.arch img,.age img,.splash img{width:100%;height:100%;object-fit:cover;display:block}
+.arch{width:min(220px,60vw);aspect-ratio:3/4;margin:20px auto 6px;border-radius:999px 999px 18px 18px;overflow:hidden;background:linear-gradient(160deg,#2c5a48,#183a2e);display:grid;place-items:center;font-size:64px}
+.splash{width:min(300px,78vw);aspect-ratio:1;margin:18px auto 0;display:grid;place-items:center;font-size:96px}
+.splash img{object-fit:contain}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.age{border:0;padding:0;border-radius:14px;overflow:hidden;background:#efe9df;cursor:pointer;display:flex;flex-direction:column;font:inherit}
+.age .ph{aspect-ratio:1/1;display:grid;place-items:center;font-size:54px}
+.age .lb{background:var(--acc);color:#fff;font-weight:700;font-size:14px;padding:9px 6px;text-align:center}
+.small{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
+.label{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--acc);margin-top:-2px}
+.info{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:16px}
+.info p{margin:0}
+.quote{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px;font:600 19px/1.6 var(--hf);text-align:center}
+.sign{display:grid;place-items:center;height:150px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-top:12px}
+.expl{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--soft);font-size:16px}
+input.field{width:100%;min-height:54px;margin-top:16px;padding:12px 16px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font:inherit;font-size:17px}
+input.ltr{direction:ltr;text-align:right}
+.err{color:#e04848;font-size:14px;margin-top:6px;min-height:20px}
+.lock{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-top:6px}
+/* loading */
+.lbars{display:grid;gap:18px;margin-top:24px}
+.lb-row{display:grid;gap:6px}
+.lb-head{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
+.lb-head span:last-child{color:var(--muted);font-weight:500}
+.lb-track{height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.lb-track i{display:block;height:100%;width:0;background:var(--acc);border-radius:9px;transition:width .15s linear}
+.t-livra .lb-track i{background:linear-gradient(90deg,#8b6bff,#36d1c4)}
+.checks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px}
+.checks li{display:flex;gap:10px;align-items:center;color:var(--muted)}
+.checks li.done{color:var(--ink)}
+.checks li span{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px}
+.checks li.done span{border:0;color:#36d1c4;font-size:16px}
+.tip{margin-top:26px;padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--card);min-height:112px}
+.t-livra .tip{border-color:#4b3fa8;background:rgb(20 18 51/.85)}
+.tip b{display:block;margin-bottom:4px}
+.tip p{margin:0;color:var(--muted);font-size:15px}
+.netbg{position:fixed;inset:auto 0 0 0;height:45vh;z-index:-1;opacity:.7;background:radial-gradient(circle at 20% 70%,#4b3fd1 0 2px,transparent 3px),radial-gradient(circle at 60% 80%,#4b3fd1 0 2px,transparent 3px),radial-gradient(circle at 85% 60%,#4b3fd1 0 2px,transparent 3px),linear-gradient(transparent,rgb(40 30 140/.45));}
+.modal{position:fixed;inset:0;z-index:9;background:rgb(0 0 0/.35);display:grid;place-items:center;padding:18px}
+.modal .box2{background:var(--card);color:var(--ink);border-radius:20px;padding:22px;max-width:360px;width:100%;text-align:center}
+.modal small{display:block;color:var(--muted);font-size:13px}
+.modal .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.modal .row button{min-height:50px;border-radius:99px;border:0;font:700 16px var(--bf);cursor:pointer}
+.modal .no{background:var(--line);color:var(--ink)}.modal .yes{background:var(--acc);color:#fff}
+/* result + paywall */
+.big{font:800 clamp(42px,12vw,60px)/1.1 var(--hf);color:var(--acc);margin:6px 0;text-align:center}
+.t-livra .big{background:linear-gradient(90deg,#a48bff,#36d1c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.meter{height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.meter i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.plan{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.plan li{display:flex;gap:10px;align-items:flex-start}
+.plan li::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;display:grid;place-items:center;margin-top:3px}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+.warn{font-size:15px;margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.promo{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -18px 8px;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.promo button{border:0;border-radius:99px;background:var(--cta);color:#fff;font:700 14px var(--bf);padding:8px 16px;min-height:40px;cursor:pointer}
+.code{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--soft);border:1px dashed var(--acc);font-size:14px}
+.code b{direction:ltr;font-size:15px}
+.price{position:relative;display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:12px;width:100%;min-height:76px;padding:16px;margin-top:12px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;text-align:start}
+.price.rec{border:2px solid var(--acc)}
+.price .rad{width:20px;height:20px;border-radius:50%;border:2px solid #b9c0bb}
+.price.rec .rad{border:6px solid var(--acc)}
+.price .tag{position:absolute;top:-11px;inset-inline-start:14px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:20px}
+.price b{font-size:16px}.price small{display:block;color:var(--muted);font-size:13px}
+.price s{color:var(--muted);margin-inline-end:6px}
+.pd{text-align:center;white-space:nowrap}.pd strong{display:block;font-size:19px}.pd span{font-size:12px;color:var(--muted)}
+.done-ico{font-size:72px;text-align:center;margin-top:24px}
+footer{max-width:480px;margin:0 auto;padding:0 16px 32px;text-align:center}
+dialog{max-width:440px;border:0;border-radius:20px;padding:22px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+</style>
+<header class="top" id="top"><div class="bar"><button class="back" id="back" hidden aria-label="رجوع">→ رجوع</button><span class="brand" id="brand"></span><span class="count" id="count"></span></div><div class="track" id="track"><div class="fill" id="fill"></div></div></header>
+<main id="app" aria-live="polite"></main>
+<footer><button class="link" id="privBtn">سياسة الخصوصية</button></footer>
+<dialog id="priv"><h2 style="margin-top:0">سياسة الخصوصية</h2><p>نستخدم إجاباتك وبريدك أو رقمك فقط لإرسال خطتك وإبلاغك عند إطلاق التطبيق. بياناتك سرية ولن نشاركها مع أي جهة، وتقدر تطلب حذفها في أي وقت بالرد على أول رسالة نرسلها لك. لم يتم خصم أي مبلغ ولا نطلب أي بيانات دفع.</p><button class="cta" id="privClose">تمام</button></dialog>
+
+<script>
+{
+/* ====== SETTINGS: fill these before running ads ====== */
+const PIXEL_ID = '';        // your Meta Pixel ID, e.g. '123456789012345'
+const LEAD_ENDPOINT = '';   // Google Apps Script web app URL (see doc, section 6)
+const BRAND = 'صفا';  // app name shown in the header
+const FUNNEL = 'porn';
+/* Images: put them in an "img" folder next to this file with these names.
+   Missing images fall back to a soft placeholder, so the funnel works without them. */
+/* ===================================================== */
+
+const ar=n=>Number(n).toLocaleString('ar-SA');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=(src,fb)=>`<img src="${src}" alt="" onerror="this.replaceWith(document.createTextNode('${fb}'))">`;
+
+const F={
+/* ---------------- DRIVING (Saudi green, test-first) ---------------- */
+driving:{theme:'ksa',counter:false,
+ screens:[
+  {id:'gender',type:'hook',img:'img/driving-hero.jpg',fb:'🚗',title:'هل تنجح في اختبار القيادة النظري من أول مرة؟ 🚦',sub:'اختبار قصير خلال دقيقتين يكشف مستوى جاهزيتك',opts:['رجل','امرأة'],row:true},
+  {id:'status',sec:'وضعك',type:'single',q:'وين وصلت؟',opts:['لسه ما سجلت في مدرسة القيادة','مسجل وموعد الاختبار قريب','رسبت مرة وأبغى أعيد','عندي رخصة من دولة ثانية وأبغى أحولها']},
+  {id:'timing',sec:'وضعك',type:'single',q:'متى موعد اختبارك؟',opts:['خلال أسبوع','خلال شهر','أكثر من شهر','ما حددت بعد']},
+  {id:'lang',sec:'وضعك',type:'single',q:'بأي لغة تفضل تذاكر؟',opts:['العربية','English','اردو','বাংলা']},
+  {id:'worry',sec:'وضعك',type:'single',q:'وش أكثر شي يقلقك في الاختبار؟',opts:['الإشارات المرورية','أولوية المرور والدوارات','الأسئلة المخادعة','التوتر وقت الاختبار','ما عندي وقت للمذاكرة']},
+  {type:'info',sec:'وضعك',img:'img/driving-study.jpg',fb:'📘',title:'المذاكرة العشوائية ما تكفي',body:'أغلب الناس يرسبون مو لأن الأسئلة صعبة، بل لأنهم يذاكرون كل شي بنفس الطريقة. الخطة الذكية تركز على الأشياء اللي تغلط فيها أنت.',btn:'يلا نبدأ الاختبار القصير'},
+  {id:'t1',sec:'الاختبار القصير',type:'test',n:1,sign:'stop',q:'ماذا يجب عليك عند رؤية هذه الإشارة؟',opts:['التوقف التام، ثم المتابعة عندما يكون الطريق آمنًا','تخفيف السرعة والمرور إذا لم تكن هناك سيارات','التوقف فقط إذا كان هناك مشاة'],a:0,topic:'الإشارات المرورية',ex:'إشارة «قف» تعني توقفًا كاملًا حتى لو كان الطريق فاضي. تخفيف السرعة فقط يُعتبر مخالفة.'},
+  {id:'t2',sec:'الاختبار القصير',type:'test',n:2,sign:'warn',q:'الإشارات المثلثة ذات الإطار الأحمر هي إشارات:',opts:['تحذيرية','تنظيمية (إلزامية)','إرشادية'],a:0,topic:'الإشارات المرورية',ex:'المثلث بإطار أحمر ينبهك لخطر قادم. الدائرة غالبًا تعني أمرًا أو منعًا، والمستطيل للإرشاد.'},
+  {id:'t3',sec:'الاختبار القصير',type:'test',n:3,sign:'round',q:'عند الدخول إلى الدوار، لمن تكون الأولوية؟',opts:['للمركبات التي داخل الدوار','للمركبات التي تريد الدخول إلى الدوار','للمركبة الأكبر حجمًا'],a:0,topic:'أولوية المرور والدوارات',ex:'الأولوية دائمًا لمن هو داخل الدوار. انتظر حتى تجد فراغًا آمنًا ثم ادخل.'},
+  {id:'t4',sec:'الاختبار القصير',type:'test',n:4,sign:'bus',q:'إذا رأيت حافلة مدرسية متوقفة لنزول أو صعود الطلاب، ماذا تفعل؟',opts:['أتوقف حتى تتحرك الحافلة','أتجاوزها بسرعة قبل ما ينزل الطلاب','أستخدم المنبه وأكمل طريقي'],a:0,topic:'السلامة وحماية المشاة',ex:'لازم توقف حتى تتحرك الحافلة. الأطفال ممكن يقطعون الطريق فجأة من أمامها.'},
+  {id:'t5',sec:'الاختبار القصير',type:'test',n:5,sign:'yellow',q:'الإشارة الضوئية صفراء ثابتة وأنت قريب منها. ماذا تعني؟',opts:['استعد للتوقف، وتوقف إذا كان ذلك ممكنًا بأمان','أسرع لتلحق قبل ما تصير حمراء','أكمل بنفس السرعة لأنها ليست حمراء'],a:0,topic:'الإشارات الضوئية والأسئلة المخادعة',ex:'كثير يحسب الأصفر يعني «أسرع». الأصفر يعني استعد للوقوف. تكمل فقط إذا كان الوقوف المفاجئ خطرًا.'},
+  {id:'mins',sec:'خطتك',type:'single',q:'كم دقيقة تقدر تذاكر يوميًا؟',opts:['٥ دقائق','١٠ دقائق','١٥ دقيقة','٢٠+ دقيقة']},
+  {type:'loading',style:'bars',title:'جاري تجهيز خطتك',bars:['تحليل إجاباتك','تحديد نقاط الضعف','تجهيز خطتك حسب موعد اختبارك'],
+   pops:[{id:'remind',q:'تبغى نذكرك يوميًا بوقت المذاكرة؟'},{id:'mock',q:'تبغى اختبار تجريبي كامل قبل موعدك؟'}],
+   tips:[['أسئلة على حسب أخطائك','الخطة تعيد عليك الأسئلة اللي غلطت فيها حتى تثبت.'],['شرح لكل إجابة','تعرف ليش الإجابة صح، مو بس تحفظها.'],['اختبار تجريبي','نفس شكل الاختبار النظري قبل موعدك.']]},
+  {type:'gate',title:'نتيجتك جاهزة',sub:'وين نرسل لك نتيجتك وخطة المذاكرة؟',ph:'رقم الواتساب أو الإيميل',btn:'شوف نتيجتي'},
+  {type:'result'},
+  {type:'price',q:'اختر خطتك',plans:[{n:'أسبوع واحد',d:'للي اختبارهم خلال أسبوع',p:19,days:7},{n:'شهر كامل',p:39,days:30,rec:true},{n:'حتى تنجح',d:'يشمل إعادة الاختبار',p:59}]},
+  {type:'done'}],
+ result(s){
+  const tests=['t1','t2','t3','t4','t5'],ok=tests.filter(t=>s[t]===0).length,score=Math.round(ok/5*80);
+  const weak=[...new Set([s.worry,...F.driving.screens.filter(x=>x.type==='test'&&s[x.id]!==x.a).map(x=>x.topic)].filter(Boolean))];
+  return `<h2 style="text-align:center">جاهزيتك للاختبار</h2><div class="big">${ar(score)}٪</div>
+   <div class="meter" aria-hidden="true"><i style="width:${score}%"></i></div><p class="note" style="text-align:center">الهدف: ٩٥٪ قبل موعد اختبارك</p>
+   <div class="info"><p><b>نقاط ضعفك:</b> ${weak.map(esc).join('، ')}</p></div>
+   <p>مع ${esc(s.mins||'١٠ دقائق')} يوميًا، تكون جاهز قبل موعدك.</p>
+   <ul class="plan"><li>أسئلة مرتبة حسب نقاط ضعفك</li><li>شرح لكل إجابة غلط</li><li>اختبارات تجريبية بنفس شكل الاختبار</li></ul>`}
+},
+/* ---------------- SMOKING (Livra style) ---------------- */
+smoking:{theme:'livra',counter:true,
+ screens:[
+  {id:'gender',type:'hook',img:'img/smoking-hero.jpg',fb:'🧠',title:'اترك التدخين بدون ما تعتمد على قوة الإرادة',sub:'اكتشف محفزاتك في دقيقتين واحصل على خطة تناسبك',lead:'ابدأ باختيار جنسك:',opts:['رجل','امرأة'],row:true,grad:true},
+  {id:'goal',type:'single',q:'وش أكثر شي تتمنى تحققه لما تترك التدخين؟',opts:['صحة أفضل','أحس إني متحكم بنفسي','طاقة أكثر','أوفر فلوس','قدوة لعيالي','أقل توتر']},
+  {id:'kind',type:'multi',q:'وش تدخن؟',hint:'اختر كل اللي ينطبق',opts:['سجائر','شيشة','فيب / سيجارة إلكترونية','أكثر من نوع']},
+  {id:'amount',type:'single',q:'كم تدخن تقريبًا في اليوم؟',opts:['أقل من ٥ سجائر','٥–١٠','١١–٢٠','أكثر من علبة','شيشة يوميًا','شيشة بالأسبوع فقط']},
+  {id:'years',type:'single',q:'من متى وأنت تدخن؟',opts:['أقل من سنة','١–٥ سنوات','٥–١٠ سنوات','أكثر من ١٠ سنوات']},
+  {id:'wake',type:'single',q:'بعد ما تصحى، كم تأخذ لين أول سيجارة؟',opts:['أقل من ٥ دقائق','من ٦ إلى ٣٠ دقيقة','أكثر من ٣٠ دقيقة']},
+  {type:'info',img:'img/smoking-mind.jpg',fb:'🎧',title:'التدخين عادة قبل ما يكون نيكوتين',body:'القهوة، بعد الأكل، الزحمة، الاستراحة… مخك ربط السيجارة بهذه اللحظات. عشان كذا الإرادة لحالها نادرًا تكفي. الخطة تشتغل على المحفزات نفسها.',btn:'التالي'},
+  {id:'triggers',type:'multi',q:'متى تكون الرغبة أقوى؟',hint:'اختر كل اللي ينطبق',opts:['مع القهوة الصبح','بعد الأكل','وقت الدوام والضغط','في السيارة','مع الربع والجلسات','لما أكون طفشان']},
+  {id:'after',type:'single',q:'وش تحس بعد ما تدخن؟',opts:['أهدى','أحس بالذنب','عادي','ما أدري']},
+  {id:'tries',type:'single',q:'كم مرة حاولت تترك قبل؟',opts:['ولا مرة','مرة أو مرتين','٣ مرات أو أكثر','فقدت العد']},
+  {id:'relapse',type:'single',q:'وش اللي رجعك آخر مرة؟',opts:['التوتر','الجلسات مع الربع','الرغبة الشديدة','زيادة الوزن','ما أذكر']},
+  {type:'info',title:'الانتكاسة جزء طبيعي من الطريق',body:'أغلب اللي تركوا نهائيًا حاولوا أكثر من مرة. الفرق إنهم عرفوا محفزاتهم وجهزوا بديل لكل لحظة.',btn:'التالي'},
+  {id:'fear',type:'single',q:'وش أكبر خوف عندك لما تترك؟',opts:['أزيد وزن','العصبية والتوتر','أفشل مرة ثانية','أفقد متنفسي','أطلع عن جو الربع']},
+  {id:'spend',type:'single',q:'كم تصرف تقريبًا على التدخين في الأسبوع؟',opts:['أقل من ٥٠ ريال','٥٠–١٠٠','١٠٠–٢٠٠','أكثر من ٢٠٠']},
+  {id:'mins',type:'single',q:'كم دقيقة تقدر تعطي الخطة يوميًا؟',opts:['٥ دقائق','١٠ دقائق','١٥ دقيقة']},
+  {id:'reward',type:'single',q:'تخيل إنك وصلت. كيف بتكافئ نفسك؟',sub:'في اللحظات الصعبة، تذكر هالمكافأة.',opts:['🏖️ بسافر بالفلوس اللي وفرتها','🍖 بسوي عزيمة للي وقفوا معي','🎁 بشتري هدية كنت أبغاها من زمان','👨‍👩‍👧 بطلعة مميزة مع أهلي']},
+  {type:'loading',style:'checks',title:'كل شي جاهز! لحظات ونجهز خطتك…',steps:['تحليل إجاباتك','حساب توقع يوم التحرر من التدخين','تجهيز بدائل لكل لحظة صعبة'],
+   tips:[['خطة على حسب محفزاتك','نبدأ باللحظة اللي تدخن فيها أكثر، مو بكل شي مرة وحدة.'],['بدائل جاهزة','لكل محفز بديل بسيط تجربه وقت الرغبة.'],['تقليل تدريجي','بدون ما تعاني من أول يوم.']]},
+  {type:'gate',title:'برنامجك جاهز.',sub:'افتح برنامجك الشخصي بإدخال إيميلك أو رقم الواتساب.',ph:'الإيميل أو رقم الواتساب',btn:'افتح برنامجي'},
+  {type:'result'},
+  {type:'price',q:'اختر خطتك',note:'ضمان استرجاع خلال ٣٠ يوم',plans:[{n:'شهر',p:49,days:30},{n:'٣ شهور',p:99,days:90,rec:true},{n:'سنة',d:'خصم الإطلاق',p:199,old:399,days:365}]},
+  {type:'done'}],
+ result(s){
+  const k=s.kind||[];const what=k.length===1&&k[0]==='شيشة'?'الشيشة':(k.length===1&&k[0].startsWith('فيب')?'الفيب':'التدخين');
+  const trig=(s.triggers||[])[0]||'لحظات معينة في يومك';
+  const mid=[40,75,150,250][F.smoking.screens.find(x=>x.id==='spend').opts.indexOf(s.spend)]||75;
+  return `<h2>خطتك جاهزة لترك ${what}</h2>
+   <div class="info"><p><b>نوع التدخين عندك:</b> «تدخين مرتبط بـ${esc(trig)}»</p></div>
+   <p class="note" style="text-align:center;margin-bottom:0">بتوفر تقريبًا</p><div class="big">${ar(mid*52)} ريال</div><p class="note" style="text-align:center;margin-top:0">في السنة</p>
+   <ul class="plan"><li>المرحلة ١: فهم المحفزات</li><li>المرحلة ٢: تقليل تدريجي</li><li>المرحلة ٣: أول ٣٠ يوم بدون تدخين</li></ul>`}
+},
+/* ---------------- PORN (Gracen style) ---------------- */
+porn:{theme:'gracen',counter:false,dots:true,
+ screens:[
+  {id:'age',type:'agepick',title:'استعد تحكمك بنفسك خلال ٩٠ يوم',label:'اختبار ٣ دقائق',opts:[['١٨–٢٢','img/porn-age-1.jpg'],['٢٣–٢٨','img/porn-age-2.jpg'],['٢٩–٣٩','img/porn-age-3.jpg'],['٤٠+','img/porn-age-4.jpg']],minor:true,small:'للبالغين ١٨+ فقط. النتائج تختلف من شخص لآخر.'},
+  {type:'welcome',img:'img/porn-welcome.jpg',fb:'☕',title:'يسعدنا إنك هنا',sub:'جاوب على كم سؤال عشان نفهم وين أنت اليوم.',small:'إجاباتك سرية ولا تُحفظ باسمك'},
+  {id:'rel',sec:'عنك',type:'single',q:'وش وضعك الاجتماعي؟',opts:['أعزب','خاطب','متزوج']},
+  {id:'freq',sec:'عنك',type:'single',q:'كم مرة تقريبًا تشاهد في الأسبوع؟',opts:['أكثر من مرة في اليوم','يوميًا تقريبًا','٣–٥ مرات','مرة أو مرتين']},
+  {id:'esc',sec:'عنك',type:'single',q:'هل لاحظت إنك تحتاج محتوى أكثر أو مختلف مع الوقت؟',opts:['نعم بوضوح','أحيانًا','لا']},
+  {id:'start',sec:'عادتك',type:'single',q:'كم كان عمرك لما بدأت؟',opts:['أقل من ١٣','١٣–١٧','١٨–٢٤','٢٥ أو أكثر']},
+  {id:'triggers',sec:'عادتك',type:'multi',q:'متى تكون الرغبة أقوى؟',hint:'اختر كل اللي ينطبق',opts:['آخر الليل في السرير','لما أكون لحالي في البيت','بعد يوم متعب أو ضغط','لما أكون طفشان','بعد ما أتصفح السوشال ميديا']},
+  {id:'q_last',sec:'عادتك',type:'quote',q:'هل هذا يشبهك؟',quote:'«كل مرة أقول لنفسي: هذي آخر مرة… وأرجع.»',opts:['نعم، هذا أنا','أحيانًا','مو كثير']},
+  {id:'impact',sec:'عادتك',type:'multi',q:'وش أكثر شي أثرت عليه هالعادة؟',hint:'اختر كل اللي ينطبق',opts:['التركيز في الشغل أو الدراسة','النوم','الثقة بالنفس','العلاقة الزوجية أو العاطفية','الإحساس بالذنب']},
+  {type:'info',sec:'عادتك',arch:true,img:'img/porn-path.jpg',fb:'🌅',title:'المشكلة مو ضعف إرادة',body:'المحتوى هذا مصمم يعطي المخ جرعة سريعة من الدوبامين. مع التكرار يصير المخ يطلبها تلقائيًا وقت الملل أو التوتر. الحل إنك تعرف لحظاتك الخطرة وتجهز لها، وهنا يجي دور زر الطوارئ: تمرين ٦٠ ثانية وقت الرغبة.',btn:'متابعة'},
+  {id:'goal',sec:'أهدافك',type:'single',q:'وش أكثر شي تبغى ترجعه لحياتك؟',opts:['التركيز والإنتاجية','الثقة بالنفس','علاقة أفضل مع شريكي','طاقة ونوم أفضل','أحس إني متحكم بقراري']},
+  {id:'fear',sec:'أهدافك',type:'single',q:'وش أكثر شي يقلقك؟',opts:['إني أفشل مرة ثانية','إن أحد يعرف','إني ما أقدر أتحمل الرغبة','إني ما أعرف وش أسوي بوقت فراغي']},
+  {id:'mins',sec:'أهدافك',type:'single',q:'كم دقيقة تقدر تعطي البرنامج يوميًا؟',opts:['٥ دقائق','١٠ دقائق','١٥ دقيقة']},
+  {id:'name',sec:'أهدافك',type:'name',q:'وش نسميك؟',sub:'بنكتبه على خطتك.',small:'خصوصيتك أولًا. اسم مستعار يكفي، وإجاباتك ما تنشارك أبدًا.'},
+  {type:'loading',style:'bars',title:'نجهز لك<br><span style="color:var(--acc)">خطة التحرر في ٩٠ يوم</span>',bars:['تحليل إجاباتك','تحديد محفزاتك','بناء خطة الـ٩٠ يوم'],
+   pops:[{id:'tried',q:'هل حاولت تترك قبل ورجعت؟'},{id:'alert',q:'هل يساعدك تنبيه يومي يذكرك بهدفك؟'}],
+   tips:[['عداد ٩٠ يوم','تشوف تقدمك يوم بيوم، وكل يوم نظيف يحسب.'],['زر طوارئ','تمرين ٦٠ ثانية يوقف الرغبة قبل ما تكبر.'],['تتبع المحفزات','تعرف وش يسبب الانتكاسة وتوقفها قبل ما تبدأ.']]},
+  {type:'gate',title:'شوف ملف<br><span style="color:var(--acc)">اعتمادك على العادة</span>',sub:'أدخل إيميلك عشان تفتحه.',ph:'الإيميل',email:true,lockline:'نحترم خصوصيتك. بدون رسائل مزعجة أبدًا.',btn:'متابعة'},
+  {type:'result'},
+  {type:'price',q:'اختر خطتك',plans:[{n:'شهر',p:39,days:30},{n:'٣ أشهر — برنامج الـ٩٠ يوم',p:89,days:90,rec:true},{n:'سنة',p:179,days:365}]},
+  {type:'done'}],
+ result(s){
+  const fq=3-Math.max(0,F.porn.screens.find(x=>x.id==='freq').opts.indexOf(s.freq));
+  const pts=fq+({'نعم بوضوح':2,'أحيانًا':1}[s.esc]||0)+(s.impact||[]).length;
+  const lvl=pts>=6?'مرتفع':pts>=3?'متوسط':'منخفض',pct=pts>=6?85:pts>=3?60:30;
+  const trig=(s.triggers||[])[0]||'أوقات الفراغ';
+  return `<h2>${s.name?esc(s.name)+'، ':''}مستوى تأثير العادة عليك</h2><div class="big">${lvl}</div>
+   <div class="meter" aria-hidden="true"><i style="width:${pct}%"></i></div>
+   <div class="info"><p><b>لحظتك الأخطر:</b> ${esc(trig)}. خطتك تبدأ بحماية هالوقت بالذات.</p></div>
+   <ul class="plan"><li>عداد ٩٠ يوم</li><li>زر طوارئ</li><li>تتبع المحفزات</li><li>رسالة دعم يومية</li></ul>
+   <p class="note" style="text-align:center">اسم التطبيق على جوالك يظهر باسم محايد.</p>`}
+},
+/* ---------------- ANXIETY (Calm style) ---------------- */
+anxiety:{theme:'calm',counter:false,
+ screens:[
+  {type:'splash',img:'img/anxiety-splash.png',fb:'🪷',title:'رحلتك لتفكير أقل، وتوتر أقل، وراحة أكثر تبدأ من هنا!'},
+  {id:'age',type:'single',lead:'نستخدم عمرك فقط لتخصيص خطتك.',q:'كم عمرك؟',opts:['١٨–٢٤','٢٥–٣٤','٣٥–٤٩','٥٠–٦٤','٦٥+'],small:'هذا الاختبار للتوعية وليس تشخيصًا طبيًا. إجاباتك تُستخدم لتجهيز خطتك.'},
+  {id:'feel',type:'single',q:'أي عبارة تصف إحساسك اليوم أكثر؟',opts:['كل شي فوق طاقتي','أحس إني عالق ومتعب','متوتر طول الوقت','أحس إني بعيد عن نفسي','صعب أحدد وش أحس']},
+  {id:'goal',type:'single',q:'وش تتمنى يتغير؟',opts:['أنام بدون ما يشتغل مخي','أهدى وقت الضغط','أوقف تحليل كل كلمة','أتخذ قراراتي بثقة','أستمتع بيومي']},
+  {id:'long',type:'single',q:'من متى وأنت تحس كذا؟',opts:['من فترة قريبة','من كم أسبوع','من كم شهر','من سنين']},
+  {id:'s1',type:'scale',q:'أعيد التفكير في مواقف صارت قبل أيام وأحللها كثير'},
+  {id:'s2',type:'scale',q:'أفكاري تمنعني من النوم بسهولة'},
+  {id:'s3',type:'scale',q:'أتوقع الأسوأ حتى لو ما في سبب واضح'},
+  {type:'info',title:'التفكير الزائد عادة، مو شخصيتك',body:'مخك تعوّد يدوّر على الخطر حتى وقت الراحة. الخبر الحلو إن العادات تتغير. تمارين بسيطة يومية تعلّم جهازك العصبي يهدأ، وتعطيك أدوات توقف دوامة الأفكار.',btn:'متابعة'},
+  {id:'s4',type:'scale',q:'أحس بتوتر في جسمي (صدر، معدة، كتوف) لما أفكر كثير'},
+  {id:'s5',type:'scale',q:'أتردد كثير قبل ما أتخذ أي قرار'},
+  {id:'s6',type:'scale',q:'أقلق من رأي الناس فيني'},
+  {id:'when',type:'single',q:'متى تكون الأفكار أقوى؟',opts:['قبل النوم','أول ما أصحى','في الدوام أو الدراسة','بعد المواقف الاجتماعية','طول اليوم']},
+  {id:'tried',type:'multi',q:'وش جربت قبل؟',hint:'اختر كل اللي ينطبق',opts:['ولا شي','تطبيقات تأمل','قراءة وكتب','جلسات مع مختص','رياضة']},
+  {id:'mins',type:'single',q:'كم دقيقة تقدر تعطي نفسك يوميًا؟',opts:['٥ دقائق','١٠ دقائق','١٥ دقيقة']},
+  {id:'name',type:'name',q:'وش اسمك الأول؟'},
+  {type:'loading',style:'bars',title:'نجهز خطتك',bars:['حساب مستوى التفكير الزائد','تحديد نوع تفكيرك','تجهيز برنامج ٢١ يوم يناسب وقتك'],
+   tips:[['تمارين قصيرة','١٠ دقائق يوميًا تكفي للبداية.'],['تهدئة الجسم أولًا','لما يهدأ الجسم، تهدأ الأفكار.'],['روتين قبل النوم','خطوات بسيطة توقف دوامة آخر الليل.']]},
+  {type:'paywall',img:'img/anxiety-plan.png',fb:'🫧',title:'خطتك للراحة النفسية جاهزة!'},
+  {type:'capture',q:'وين نرسل لك خطتك ونتيجتك الكاملة؟',ph:'رقم الواتساب أو الإيميل',btn:'أرسل خطتي'},
+  {type:'done'}],
+ plans:[{n:'برنامج ٢١ يوم',d:'دفعة واحدة',p:79,days:21,rec:true},{n:'اشتراك شهري',p:39,days:30},{n:'سنة كاملة',p:199,days:365}],
+ result(s){
+  const ids=['s1','s2','s3','s4','s5','s6'],tot=ids.reduce((a,k)=>a+(s[k]||0),0);
+  const lvl=tot>=12?'مرتفع':tot>=6?'متوسط':'منخفض';
+  const types={s1:'المحلّل',s2:'المحلّل',s3:'القلِق من المستقبل',s4:'القلِق من المستقبل',s5:'المتردد',s6:'الحسّاس لرأي الناس'};
+  const top=ids.reduce((b,k)=>(s[k]||0)>(s[b]||0)?k:b,'s1');
+  return `<div class="info"><p><b>مستوى التفكير الزائد:</b> ${lvl} (${ar(tot)} من ${ar(18)})</p><div class="meter" aria-hidden="true"><i style="width:${Math.max(8,Math.round(tot/18*100))}%"></i></div><p><b>نوع تفكيرك:</b> «${types[top]}»</p></div>
+   <ul class="plan"><li>خفف التفكير الزائد ${s.when?'وقت '+esc(s.when.replace('قبل النوم','النوم')):''} بخطوات بسيطة.</li><li>خطة تتكيف مع وقتك وأهدافك وجهازك العصبي.</li><li>تابع تقدمك في التوتر والنوم والطاقة.</li></ul>
+   <p class="note">هذا الاختبار للتوعية وليس تشخيصًا طبيًا.</p>
+   ${tot>=15?'<div class="warn">إذا كان القلق يأثر على حياتك بشكل كبير، ننصحك تتكلم مع مختص.</div>':''}`}
+}
+};
+
+const SIGNS={
+ stop:'<svg width="110" height="110" viewBox="0 0 100 100" aria-label="إشارة قف"><polygon points="30,2 70,2 98,30 98,70 70,98 30,98 2,70 2,30" fill="#c8102e" stroke="#fff" stroke-width="4"/><text x="50" y="62" text-anchor="middle" font-size="30" font-weight="700" fill="#fff" font-family="Cairo,sans-serif">قف</text></svg>',
+ warn:'<svg width="120" height="110" viewBox="0 0 110 100" aria-label="إشارة تحذيرية"><polygon points="55,4 106,96 4,96" fill="#fff" stroke="#c8102e" stroke-width="9" stroke-linejoin="round"/><path d="M45 80 C45 60 68 62 66 44 L60 38" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round"/><path d="M54 36 L62 30 L64 42 Z" fill="#111"/></svg>',
+ round:'<svg width="140" height="140" viewBox="0 0 140 140" aria-label="دوار"><rect width="140" height="140" fill="#9aa0a6" opacity=".25"/><rect x="58" y="0" width="24" height="140" fill="#6b7076"/><rect x="0" y="58" width="140" height="24" fill="#6b7076"/><circle cx="70" cy="70" r="38" fill="#6b7076"/><circle cx="70" cy="70" r="18" fill="#3f9b4c"/><rect x="88" y="44" width="14" height="10" rx="2" fill="#1d6fd6"/><rect x="63" y="112" width="10" height="14" rx="2" fill="#e8a317"/></svg>',
+ bus:'<svg width="160" height="100" viewBox="0 0 160 100" aria-label="حافلة مدرسية متوقفة"><rect x="10" y="20" width="120" height="56" rx="8" fill="#f5b700"/><rect x="18" y="28" width="22" height="18" fill="#cfe8ff"/><rect x="46" y="28" width="22" height="18" fill="#cfe8ff"/><rect x="74" y="28" width="22" height="18" fill="#cfe8ff"/><rect x="102" y="28" width="20" height="30" fill="#8a6d00"/><circle cx="38" cy="78" r="10" fill="#222"/><circle cx="108" cy="78" r="10" fill="#222"/><polygon points="130,30 150,24 150,46 130,40" fill="#c8102e"/><circle cx="146" cy="80" r="7" fill="#2b6cb0"/><rect x="142" y="86" width="8" height="12" fill="#2b6cb0"/></svg>',
+ yellow:'<svg width="60" height="130" viewBox="0 0 60 130" aria-label="إشارة ضوئية صفراء"><rect x="5" y="5" width="50" height="120" rx="12" fill="#222"/><circle cx="30" cy="28" r="14" fill="#4a1414"/><circle cx="30" cy="65" r="14" fill="#ffc107"/><circle cx="30" cy="102" r="14" fill="#123d1c"/></svg>'
+};
+
+const cfg=F[FUNNEL],S=cfg.screens,state={};
+document.body.classList.add('t-'+cfg.theme);
+document.getElementById('brand').textContent=BRAND;
+let i=0;const hist=[];
+const app=document.getElementById('app');
+const isQ=s=>['single','multi','scale','test','quote','name','info','welcome'].includes(s.type);
+const qIdx=S.map((s,k)=>k).filter(k=>isQ(S[k]));
+
+/* ---- tracking ---- */
+if(PIXEL_ID){
+ !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+ fbq('init',PIXEL_ID);fbq('track','PageView');fbq('track','ViewContent',{content_name:FUNNEL});
+}
+const track=(ev,data,custom)=>{try{if(window.fbq)fbq(custom?'trackCustom':'track',ev,Object.assign({funnel:FUNNEL},data||{}))}catch(e){}};
+const sendLead=extra=>{if(!LEAD_ENDPOINT)return;try{fetch(LEAD_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({funnel:FUNNEL,time:new Date().toString(),page:location.href},state,extra||{}))})}catch(e){}};
+let started=false;const start=()=>{if(!started){started=true;track('quiz_start',{},true)}};
+
+/* ---- progress ---- */
+function progress(){
+ const s=S[i],pos=qIdx.indexOf(i),hideTop=['splash','agepick','hook'].includes(s.type)&&!hist.length;
+ const p=s.type==='done'?100:pos>=0?Math.round(pos/qIdx.length*100):Math.round(qIdx.filter(k=>k<i).length/qIdx.length*100);
+ document.getElementById('fill').style.width=p+'%';
+ document.getElementById('track').style.visibility=['loading','gate','result','price','paywall','capture','done','splash'].includes(s.type)||hideTop?'hidden':'visible';
+ document.getElementById('count').textContent=cfg.counter&&pos>=0?`${ar(pos+1)} من ${ar(qIdx.length)}`:'';
+ document.getElementById('back').hidden=!hist.length||['loading','done','splash'].includes(s.type);
+ const tr=document.getElementById('track');tr.querySelectorAll('.dot').forEach(d=>d.remove());
+ if(cfg.dots){const secs=[];S.forEach((x,k)=>{if(x.sec&&!secs.find(z=>z.sec===x.sec))secs.push({sec:x.sec,k})});
+  secs.slice(1).forEach(z=>{const d=document.createElement('i');d.className='dot'+(i>=z.k?' on':'');d.style.right=Math.round(qIdx.indexOf(z.k)/qIdx.length*100)+'%';tr.appendChild(d)});
+  const end=document.createElement('i');end.className='dot'+(s.type==='done'?' on':'');end.style.right='100%';tr.appendChild(end);}
+}
+function go(n){hist.push(i);i=n;render();window.scrollTo(0,0)}
+const next=()=>go(i+1);
+document.getElementById('back').onclick=()=>{if(hist.length){i=hist.pop();render()}};
+const answer=(id,v)=>{state[id]=v;start();setTimeout(next,230)};
+const sec=s=>s.sec?`<p class="sec">${s.sec}</p>`:'';
+const dock=(label,id,dis)=>`<div class="dock"><button class="cta" id="${id||'cont'}"${dis?' disabled':''}>${label}</button></div>`;
+const radio=cfg.theme==='gracen';
+
+function planCards(plans){
+ return plans.map((p,k)=>`<button class="price${p.rec?' rec':''}" data-k="${k}">${p.rec?'<span class="tag">الأكثر اختيارًا</span>':''}<span class="rad" aria-hidden="true"></span><span><b>${p.n}</b><small>${p.old?`<s>${ar(p.old)}</s>`:''}${ar(p.p)} ر.س${p.d?' · '+p.d:''}</small></span>${p.days?`<span class="pd"><strong>${(p.p/p.days).toLocaleString('ar-SA',{maximumFractionDigits:2,minimumFractionDigits:2})}</strong><span>ر.س باليوم</span></span>`:'<span></span>'}</button>`).join('');
+}
+
+function render(){
+ const s=S[i];progress();let h='';
+ if(s.type==='hook'){
+  h=`<div class="hero" aria-hidden="true">${img(s.img,s.fb)}</div><h1>${s.title}</h1><p class="sub">${s.sub}</p>${s.lead?`<p style="margin:0;font-weight:700">${s.lead}</p>`:''}<div class="${s.row?'grid2':'opts'}" style="margin-top:12px">${s.opts.map((o,k)=>`<button class="${s.grad?'cta':'opt'}" style="${s.grad?'margin:0':''}" data-k="${k}">${o}</button>`).join('')}</div>`;
+ }else if(s.type==='agepick'){
+  h=`<h1>${s.title}</h1><span class="label">${s.label}</span><div class="grid2">${s.opts.map(([l,src],k)=>`<button class="age" data-k="${k}"><span class="ph">${img(src,'🧑🏻')}</span><span class="lb">العمر: ${l}</span></button>`).join('')}</div>${s.minor?'<button class="link" id="minor">عمري أقل من ١٨</button>':''}<p class="small">${s.small}</p>`;
+ }else if(s.type==='splash'){
+  h=`<div class="splash" aria-hidden="true">${img(s.img,s.fb)}</div><h2 style="text-align:center">${s.title}</h2><div class="lb-row" style="margin-top:18px"><div class="lb-head"><span>جاري التحميل…</span><span id="sp">٠٪</span></div><div class="lb-track"><i id="spb"></i></div></div>`;
+ }else if(s.type==='welcome'){
+  h=`<div class="arch" aria-hidden="true">${img(s.img,s.fb)}</div><h1>${s.title}</h1><p class="sub">${s.sub}</p><p class="small">🔒 ${s.small}</p>${dock('متابعة')}`;
+ }else if(s.type==='single'){
+  h=`${sec(s)}${s.lead?`<p class="sub" style="margin:14px 0 0">${s.lead}</p>`:''}<h2>${s.q}</h2>${s.sub?`<p class="sub">${s.sub}</p>`:''}<div class="opts">${s.opts.map((o,k)=>`<button class="opt${state[s.id]===o?' on':''}" data-k="${k}"><span class="txt">${o}</span>${radio?'<span class="rad"></span>':''}</button>`).join('')}</div>${s.small?`<p class="small">${s.small}</p>`:''}`;
+ }else if(s.type==='multi'){
+  const cur=state[s.id]||[];
+  h=`${sec(s)}<h2>${s.q}</h2><p class="sub">${s.hint||''}</p><div class="opts">${s.opts.map((o,k)=>`<button class="opt${cur.includes(o)?' on':''}" data-k="${k}" aria-pressed="${cur.includes(o)}"><span class="box">✓</span><span class="txt">${o}</span></button>`).join('')}</div>${dock('متابعة','cont',!cur.length)}`;
+ }else if(s.type==='scale'){
+  const L=['أبدًا','أحيانًا','غالبًا','دائمًا'];
+  h=`${sec(s)}<p class="sub" style="margin:14px 0 0">هل توافق على هذه العبارة؟</p><h2>«${s.q}»</h2><div class="opts">${L.map((o,k)=>`<button class="opt${state[s.id]===k?' on':''}" data-k="${k}"><span class="txt">${o}</span>${radio?'<span class="rad"></span>':''}</button>`).join('')}</div>`;
+ }else if(s.type==='quote'){
+  h=`${sec(s)}<h2>${s.q}</h2><div class="quote">${s.quote}</div><div class="opts">${s.opts.map((o,k)=>`<button class="opt${state[s.id]===o?' on':''}" data-k="${k}"><span class="txt">${o}</span>${radio?'<span class="rad"></span>':''}</button>`).join('')}</div>`;
+ }else if(s.type==='info'){
+  const pic=s.img?(s.arch?`<div class="arch" aria-hidden="true">${img(s.img,s.fb)}</div>`:`<div class="hero" aria-hidden="true">${img(s.img,s.fb)}</div>`):'';
+  h=`${sec(s)}${pic}<div class="${pic?'':'info'}" style="${pic?'':'margin-top:24px'}"><h2 style="${pic?'text-align:center':'margin-top:0'}">${s.title}</h2><p style="${pic?'text-align:center;color:var(--muted)':''}">${s.body}</p></div>${dock(s.btn)}`;
+ }else if(s.type==='name'){
+  h=`${sec(s)}<h2>${s.q}</h2>${s.sub?`<p class="sub">${s.sub}</p>`:''}<input class="field" id="nm" maxlength="30" autocomplete="given-name" placeholder="الاسم الأول أو اسم مستعار" value="${esc(state.name||'')}">${s.small?`<p class="lock">🔒 ${s.small}</p>`:''}${dock('متابعة','cont',!state.name)}`;
+ }else if(s.type==='test'){
+  h=`${sec(s)}<p class="sub" style="margin:4px 0 0;text-align:center">السؤال ${ar(s.n)} من ${ar(5)}</p><div class="sign">${SIGNS[s.sign]}</div><h2>${s.q}</h2><div class="opts" id="tops">${s.opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="txt">${o}</span></button>`).join('')}</div><div id="ex"></div>`;
+ }else if(s.type==='loading'){
+  const body=s.style==='checks'
+   ?`<div class="lb-track" style="margin-top:20px"><i id="lb0"></i></div><ul class="checks">${s.steps.map((t,k)=>`<li id="ck${k}"><span>◌</span>${t}</li>`).join('')}</ul>`
+   :`<div class="lbars">${s.bars.map((t,k)=>`<div class="lb-row"><div class="lb-head"><span>${t}</span><span id="lp${k}">٠٪</span></div><div class="lb-track"><i id="lb${k}"></i></div></div>`).join('')}</div>`;
+  h=`${cfg.theme==='livra'?'<div class="netbg" aria-hidden="true"></div>':''}<h1 style="text-align:center">${s.title}</h1>${body}<div class="tip" id="tip"></div>`;
+ }else if(s.type==='gate'){
+  h=`<h1>${s.title}</h1><p class="sub">${s.sub}</p><form id="cap" novalidate><input class="field ltr" id="contact" ${s.email?'type="email"':'type="text" inputmode="email"'} autocomplete="email" placeholder="${s.ph}" aria-label="${s.ph}" value="${esc(state.contact||'')}"><div class="err" id="err"></div><p class="lock">🔒 ${s.lockline||'بياناتك سرية ولن نشاركها مع أي جهة.'}</p><button class="cta" type="submit">${s.btn}</button></form>`;
+ }else if(s.type==='result'){
+  track('quiz_complete',{},true);
+  h=cfg.result(state)+dock('احصل على خطتي');
+ }else if(s.type==='price'){
+  const code=state.name?`${state.name}-إطلاق`:'';
+  h=`<div class="promo"><span>🎁 خصم الإطلاق محجوز لك</span></div><h2 style="text-align:center">${s.q}</h2>${code?`<div class="code"><span>كود الخصم المطبق</span><b>${esc(code)}</b></div>`:''}${planCards(s.plans)}${s.note?`<p class="note" style="text-align:center">${s.note}</p>`:''}`;
+ }else if(s.type==='paywall'){
+  track('quiz_complete',{},true);
+  const code=state.name?`${state.name}-إطلاق`:'إطلاق';
+  h=`<div class="promo"><span>🎁 خصم الإطلاق محجوز لك</span><button id="jump">متابعة</button></div><div class="splash" style="width:min(220px,60vw)" aria-hidden="true">${img(s.img,s.fb)}</div><h1>${s.title}</h1>${cfg.result(state)}<div class="code"><span>كود الخصم المطبق</span><b>${esc(code)}</b></div><h2 id="plans" style="text-align:center">اختر خطتك</h2>${planCards(cfg.plans)}`;
+ }else if(s.type==='capture'){
+  h=`<h2>${s.q}</h2><form id="cap" novalidate><input class="field ltr" id="contact" type="text" inputmode="email" autocomplete="email" placeholder="${s.ph}" aria-label="${s.ph}" value="${esc(state.contact||'')}"><div class="err" id="err"></div><p class="lock">🔒 بياناتك سرية ولن نشاركها مع أي جهة.</p><button class="cta" type="submit">${s.btn}</button></form>`;
+ }else if(s.type==='done'){
+  h=`<div class="done-ico" aria-hidden="true">🎉</div><h1 style="text-align:center">أنت من أوائل المسجلين!</h1><div class="info"><p>التطبيق في مراحله الأخيرة وبنطلقه قريبًا. حجزنا لك خصم الإطلاق، وبنرسل لك أول ما يكون جاهز.</p></div><p class="note" style="text-align:center"><b>ما تم خصم أي مبلغ.</b></p><button class="cta" id="share">شارك مع صديق يحتاجه</button><p class="note" id="shared" style="text-align:center"></p>`;
+ }
+ app.innerHTML=`<section class="screen">${h}</section>`;
+ bind(s);
+}
+
+function contactOk(v,emailOnly){const m=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),p=/^\+?[0-9٠-٩\s-]{8,16}$/.test(v);return emailOnly?m:(m||p)}
+function choosePlan(p){state.plan=p.n;state.plan_price=p.p;track('InitiateCheckout',{value:p.p,currency:'SAR',content_name:p.n});sendLead({step:'price_click'});next()}
+
+function bind(s){
+ const q=x=>app.querySelector(x);
+ if(['hook','single','quote'].includes(s.type))app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{b.classList.add('on');answer(s.id,s.opts[+b.dataset.k])});
+ if(s.type==='agepick'){
+  app.querySelectorAll('.age').forEach(b=>b.onclick=()=>answer(s.id,s.opts[+b.dataset.k][0]));
+  const m=q('#minor');if(m)m.onclick=()=>{app.innerHTML='<section class="screen"><div class="info" style="margin-top:40px"><h2 style="margin-top:0">هذا البرنامج للبالغين فقط</h2><p>شكرًا لصراحتك. إذا تحتاج مساعدة، تكلم مع شخص تثق فيه من أهلك أو مرشد في مدرستك.</p></div></section>'};
+ }
+ if(s.type==='scale')app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{b.classList.add('on');answer(s.id,+b.dataset.k)});
+ if(s.type==='multi'){
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=s.opts[+b.dataset.k],cur=state[s.id]||[];state[s.id]=cur.includes(o)?cur.filter(x=>x!==o):[...cur,o];b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));q('#cont').disabled=!state[s.id].length;start()});
+  q('#cont').onclick=next;
+ }
+ if(['info','welcome','result'].includes(s.type))q('#cont').onclick=()=>{start();next()};
+ if(s.type==='name'){const inp=q('#nm');inp.oninput=()=>{state.name=inp.value.trim();q('#cont').disabled=!state.name};q('#cont').onclick=next;inp.onkeydown=e=>{if(e.key==='Enter'&&state.name)next()}}
+ if(s.type==='splash'){let p=0;const t=setInterval(()=>{p+=4;q('#spb').style.width=p+'%';q('#sp').textContent=ar(p)+'٪';if(p>=100){clearInterval(t);setTimeout(()=>{i++;render()},250)}},80)}
+ if(s.type==='test'){
+  const btns=[...app.querySelectorAll('#tops .opt')];
+  btns.forEach(b=>b.onclick=()=>{const k=+b.dataset.k;state[s.id]=k;start();btns.forEach(x=>x.disabled=true);btns[s.a].classList.add('right');if(k!==s.a)b.classList.add('wrong');
+   q('#ex').innerHTML=`<div class="expl"><b>${k===s.a?'صح ✅':'الإجابة الصحيحة: '+s.opts[s.a]}</b><br>${s.ex}</div>`+dock('التالي');q('#cont').onclick=next;q('#cont').focus()});
+ }
+ if(s.type==='loading'){
+  let tk=0;const tip=q('#tip');const showTip=()=>{const [a,b]=s.tips[tk%s.tips.length];tip.innerHTML=`<b>${a}</b><p>${b}</p>`;tk++};showTip();const tipT=setInterval(showTip,2600);
+  const finish=()=>{clearInterval(tipT);setTimeout(()=>{i++;render();window.scrollTo(0,0)},500)};
+  if(s.style==='checks'){
+   let p=0;const lis=s.steps.map((_,k)=>q('#ck'+k));
+   const t=setInterval(()=>{p+=1.2;q('#lb0').style.width=Math.min(p,100)+'%';lis.forEach((li,k)=>{if(p>=(k+1)*100/(lis.length+.3)&&!li.classList.contains('done')){li.classList.add('done');li.querySelector('span').textContent='✓'}});if(p>=100){clearInterval(t);finish()}},70);
+  }else{
+   let bar=0,p=0;const pops=[...(s.pops||[])];const popAt=[55,40];let paused=false;
+   const t=setInterval(()=>{if(paused)return;p+=2;q('#lb'+bar).style.width=Math.min(p,100)+'%';q('#lp'+bar).textContent=ar(Math.min(p,100))+'٪';
+    if(pops.length&&bar<2&&p>=popAt[bar]&&!s['_p'+bar]){s['_p'+bar]=1;paused=true;const pp=pops.shift();
+     const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box2" role="dialog" aria-modal="true"><small>للمتابعة، جاوب على هذا السؤال</small><h2 style="margin:6px 0 0">${pp.q}</h2><div class="row"><button class="no">لا</button><button class="yes">نعم</button></div></div>`;document.body.appendChild(m);
+     m.querySelectorAll('button').forEach(b=>b.onclick=()=>{state[pp.id]=b.classList.contains('yes')?'نعم':'لا';m.remove();paused=false});m.querySelector('.yes').focus();}
+    if(p>=100){q('#lp'+bar).textContent='✓';bar++;p=0;if(bar>=s.bars.length){clearInterval(t);finish()}}},60);
+  }
+  s._p0=s._p1=0;
+ }
+ if(s.type==='gate'||s.type==='capture'){
+  q('#cap').onsubmit=e=>{e.preventDefault();const v=q('#contact').value.trim();
+   if(!contactOk(v,s.email)){q('#err').textContent=s.email?'اكتب إيميل صحيح':'اكتب رقم واتساب أو إيميل صحيح';return}
+   state.contact=v;track('Lead');sendLead({step:'lead'});next()};
+ }
+ if(s.type==='price'||s.type==='paywall'){
+  const plans=s.type==='price'?s.plans:cfg.plans;
+  app.querySelectorAll('.price').forEach(b=>b.onclick=()=>choosePlan(plans[+b.dataset.k]));
+  const j=q('#jump');if(j)j.onclick=()=>q('#plans').scrollIntoView({behavior:'smooth'});
+ }
+ if(s.type==='done')q('#share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);q('#shared').textContent='تم نسخ الرابط ✓'}catch(e){q('#shared').textContent=location.href}};
+}
+
+document.getElementById('privBtn').onclick=()=>document.getElementById('priv').showModal();
+document.getElementById('privClose').onclick=()=>document.getElementById('priv').close();
+render();
+}
+</script>
+</body>
+</html>
