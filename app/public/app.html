@@ -72,8 +72,10 @@ function derive() {
   const quitDate = addDays(me.start_date, QUIT_DAY - 1);
   const logs = Object.fromEntries((me.checkins || []).map(c => [c.day, c]));
   const perUnit = base.n > 0 ? (weekly / 7) / base.n : 0;
+  // count only finished days from the cutting-down phase (day 4+); observation days and today don't count yet
+  const cutStart = addDays(me.start_date, 3);
   let avoided = 0;
-  for (const c of me.checkins || []) avoided += Math.max(0, base.n - c.count);
+  for (const c of me.checkins || []) if (c.day >= cutStart && c.day < me.today) avoided += Math.max(0, base.n - c.count);
   // smoke-free streak (from quit day, consecutive logged zero days ending today or yesterday)
   let streak = 0;
   for (let d = logs[me.today] ? me.today : addDays(me.today, -1); d >= quitDate; d = addDays(d, -1)) {
