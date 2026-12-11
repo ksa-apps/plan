@@ -400,7 +400,7 @@ function render(){
 
 function contactOk(v,emailOnly){const m=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),p=/^\+?[0-9٠-٩\s-]{8,16}$/.test(v);return emailOnly?m:(m||p)}
 // Real checkout (only when CHECKOUT_API is set and this funnel sells live). Empty = fake-door waitlist.
-const CHECKOUT_API = '';
+const CHECKOUT_API = 'https://nafas-livid.vercel.app/api/checkout';
 const LIVE_FUNNELS = ['smoking'];
 const PLAN_KEYS = {49:'m1',99:'m3',199:'y1'};
 function choosePlan(p){state.plan=p.n;state.plan_price=p.p;track('InitiateCheckout',{value:p.p,currency:'SAR',content_name:p.n});sendLead({step:'price_click'});
@@ -410,7 +410,7 @@ function choosePlan(p){state.plan=p.n;state.plan_price=p.p;track('InitiateChecko
   const vid=state._vid||(state._vid='v_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
   const quiz=Object.fromEntries(Object.entries(state).filter(([k])=>!k.startsWith('_')));
   fetch(CHECKOUT_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:key,contact:state.contact||'',quiz,vid})})
-   .then(r=>r.json()).then(j=>{if(j.url)location.href=j.url;else throw 0})
+   .then(r=>r.json()).then(j=>{if(!j.url)throw 0;try{sessionStorage.setItem('resume_'+FUNNEL,JSON.stringify({i,state}))}catch(e){}location.href=j.url})
    .catch(()=>{document.querySelectorAll('button.price').forEach(b=>{b.disabled=false});alert('صار خطأ في فتح صفحة الدفع. حاول مرة ثانية.')});
   return;
  }
@@ -468,6 +468,7 @@ function bind(s){
 if(SELLS)document.querySelector('#priv p').innerHTML=`نستخدم إجاباتك وإيميلك أو رقمك لبناء خطتك وتشغيل حسابك، ونقيس أداء إعلاناتنا عن طريق Meta Pixel. الدفع يتم عن طريق Stripe ولا نشوف بيانات بطاقتك. ما نبيع بياناتك، وتقدر تطلب حذفها في أي وقت على <a href="mailto:aestheticssimple@gmail.com" dir="ltr">aestheticssimple@gmail.com</a>.<br><br><a href="${APP_ORIGIN}/privacy" target="_blank" rel="noopener">سياسة الخصوصية كاملة</a> · <a href="${APP_ORIGIN}/terms" target="_blank" rel="noopener">الشروط وسياسة الاسترجاع</a>`;
 document.getElementById('privBtn').onclick=()=>document.getElementById('priv').showModal();
 document.getElementById('privClose').onclick=()=>document.getElementById('priv').close();
+try{const r=/[?&]canceled=1/.test(location.search)&&JSON.parse(sessionStorage.getItem('resume_'+FUNNEL)||'null');if(r&&S[r.i]){Object.assign(state,r.state);i=r.i;track('checkout_canceled',{},true)}}catch(e){}
 render();
 }
 </script>
