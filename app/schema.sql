@@ -15,6 +15,9 @@ create table if not exists public.users (
   start_date date not null default (now() at time zone 'Asia/Riyadh')::date,
   welcomed boolean not null default false,
   last_email_day int not null default 0,
+  pw_hash text,
+  pw_fails int not null default 0,
+  pw_locked_until timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -42,3 +45,8 @@ alter table public.checkins enable row level security;
 grant usage on schema public to service_role;
 grant select, insert, update, delete on public.users, public.leads, public.checkins to service_role;
 revoke all on public.users, public.leads, public.checkins from anon, authenticated;
+
+-- v2 (email + password login). Safe to run on an existing database:
+alter table public.users add column if not exists pw_hash text;
+alter table public.users add column if not exists pw_fails int not null default 0;
+alter table public.users add column if not exists pw_locked_until timestamptz;

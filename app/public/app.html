@@ -64,7 +64,7 @@ async function load() {
   derive();
   $('#tabs').hidden = false; $('#sosBtn').hidden = false;
   go(location.hash.slice(1) || 'home');
-  if (!standalone && !store.get('access_saved') && me.access_link) openSaveAccess();
+  if (!me.has_password || (!standalone && !store.get('access_saved'))) openSaveAccess();
 }
 
 function derive() {
@@ -171,7 +171,8 @@ const views = {
       <div class="row" style="margin-top:8px"><span class="muted">الاشتراك</span><span>${planName} · ${me.status === 'active' ? 'نشط' : 'غير نشط'}</span></div>
       <div class="row" style="margin-top:8px"><span class="muted">بداية الخطة</span><span dir="ltr">${esc(me.start_date)}</span></div></div>
     ${me.can_manage ? '<button class="cta" data-act="portal">إدارة الاشتراك (تغيير أو إلغاء)</button>' : ''}
-    <div class="card"><h3 style="margin-top:0">🔑 رابط دخولك الخاص</h3><p class="muted small" style="margin:0 0 10px">يدخلك لخطتك من أي جوال أو متصفح. لا تشاركه مع أحد.</p>${accessBlock()}</div>
+    <div class="card"><h3 style="margin-top:0">🔑 ${me.has_password ? 'غيّر كلمة المرور' : 'اختر كلمة مرور'}</h3>${pwForm(me.has_password ? 'احفظ كلمة المرور الجديدة' : 'احفظ كلمة المرور')}</div>
+    <div class="card"><h3 style="margin-top:0">🔗 رابط دخول احتياطي</h3><p class="muted small" style="margin:0 0 10px">يدخلك بدون كلمة مرور. احفظه عندك ولا تشاركه مع أحد.</p>${accessBlock()}</div>
     <div class="card"><h3 style="margin-top:0">📲 ثبّت نَفَس على شاشتك</h3>${homeSteps()}</div>
     <p style="text-align:center"><a href="/api/logout">تسجيل الخروج</a></p>
     <p class="note" style="text-align:center">${esc(HEALTH_NOTE)}</p>`;
@@ -217,8 +218,8 @@ const chromeHref = () => { const u = new URL(me.access_link); return `intent://$
 
 function homeSteps() {
   if (standalone) return '<p class="small" style="margin:0">✅ نَفَس مثبت على شاشتك الرئيسية.</p>';
-  if (isIOS && inApp) return '<p class="small muted" style="margin:0">أنت الحين داخل متصفح فيسبوك أو إنستقرام. افتح رابطك من واتساب في <b>سفاري</b>، بعدين اضغط <b>•••</b> أو زر المشاركة <b>⬆️</b> ← <b>«مشاركة»</b> ← انزل تحت واختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>';
-  if (isIOS) return '<p class="small muted" style="margin:0">في سفاري اضغط <b>•••</b> أو زر المشاركة <b>⬆️</b> ← <b>«مشاركة»</b> ← انزل تحت واختر <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>«إضافة»</b>. أول مرة تفتحه من الشاشة، الصق رابطك من واتساب.</p>';
+  if (isIOS && inApp) return '<p class="small muted" style="margin:0">أنت الحين داخل متصفح فيسبوك أو إنستقرام. اضغط <b>•••</b> فوق ← <b>«فتح في متصفح خارجي»</b>، وادخل بإيميلك وكلمة المرور في <b>سفاري</b>. بعدين اضغط <b>•••</b> أو زر المشاركة <b>⬆️</b> ← <b>«مشاركة»</b> ← انزل تحت واختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>';
+  if (isIOS) return '<p class="small muted" style="margin:0">في سفاري اضغط <b>•••</b> أو زر المشاركة <b>⬆️</b> ← <b>«مشاركة»</b> ← انزل تحت واختر <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>«إضافة»</b>. أول مرة تفتحه من الشاشة، ادخل بإيميلك وكلمة المرور.</p>';
   if (isAndroid && inApp) return `<a class="cta" style="display:block;text-align:center;text-decoration:none" href="${esc(chromeHref())}">افتح في كروم</a><p class="small muted" style="margin:6px 0 0">بعدها من قائمة كروم <b>⋮</b> اختر <b>«تثبيت التطبيق»</b>.</p>`;
   return `<button class="cta" data-act="install" ${installEvt ? '' : 'hidden'}>📲 ثبّت التطبيق</button><p class="small muted" style="margin:6px 0 0">أو من قائمة المتصفح <b>⋮</b> ← <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>`;
 }
@@ -229,15 +230,24 @@ function accessBlock() {
     <button class="btn" data-act="copy" style="margin-top:10px">📋 انسخ الرابط</button>`;
 }
 
+function pwForm(label) {
+  return `<form class="pwForm" novalidate>
+    <input type="email" name="username" autocomplete="username" value="${esc(me.email)}" hidden readonly>
+    <p class="small muted" style="margin:0">إيميلك: <b dir="ltr">${esc(me.email)}</b></p>
+    <input class="field" name="pw" type="password" autocomplete="new-password" minlength="6" placeholder="كلمة المرور (٦ أحرف أو أكثر)" required>
+    <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-show> إظهار كلمة المرور</label>
+    <button class="cta" type="submit">${label}</button></form>`;
+}
+
 function openSaveAccess() {
   const m = document.createElement('div'); m.className = 'modal'; m.id = 'saveModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
   m.innerHTML = `<div style="max-width:440px;width:100%;text-align:start;overflow:auto;max-height:92dvh">
     <h1 style="text-align:center">خطوة أخيرة قبل ما تبدأ 🔑</h1>
-    <p class="muted">احفظ رابط دخولك الخاص. هو مفتاحك لخطتك لو فتحت من جوال ثاني أو متصفح ثاني.</p>
-    <div class="card"><h3 style="margin-top:0">١. أرسله لنفسك</h3>${accessBlock()}</div>
+    <p class="muted">اختر كلمة مرور عشان تدخل لخطتك من أي جوال أو متصفح.</p>
+    <div class="card" id="pwCard"><h3 style="margin-top:0">١. اختر كلمة مرور</h3>${me.has_password ? '<p class="small" style="margin:0">✅ كلمة المرور محفوظة.</p>' : pwForm('احفظ كلمة المرور')}</div>
     <div class="card"><h3 style="margin-top:0">٢. حط نَفَس على شاشتك الرئيسية</h3>${homeSteps()}</div>
-    <button class="cta" data-act="saved">تم، حفظته ✓</button>
-    <p class="note" style="text-align:center">تلقى الرابط بعدين في «حسابي».</p></div>`;
+    <button class="cta" data-act="saved" ${me.has_password ? '' : 'disabled'}>تم، يلا نبدأ ✓</button>
+    <p class="note" style="text-align:center">تقدر تغير كلمة المرور بعدين من «حسابي».</p></div>`;
   document.body.appendChild(m);
   fbq('trackCustom', 'save_access_view');
 }
@@ -305,7 +315,7 @@ document.addEventListener('click', async e => {
     return saveToday({ count: c });
   }
   if (act === 'copy') return copyLink();
-  if (act === 'saved') { store.set('access_saved', 1); $('#saveModal')?.remove(); fbq('trackCustom', 'save_access_done'); return toast('ممتاز، يلا نبدأ 💪'); }
+  if (act === 'saved') { if (!me.has_password) return; store.set('access_saved', 1); $('#saveModal')?.remove(); fbq('trackCustom', 'save_access_done'); return toast('ممتاز، يلا نبدأ 💪'); }
   if (act === 'install' && installEvt) { installEvt.prompt(); const c = await installEvt.userChoice.catch(() => ({})); if (c.outcome === 'accepted') installEvt = null; return; }
   if (act === 'portal') {
     t.disabled = true;
@@ -313,6 +323,24 @@ document.addEventListener('click', async e => {
     const j = await r.json().catch(() => ({}));
     if (j.url) location.href = j.url; else { toast('ما قدرنا نفتح صفحة الاشتراك'); t.disabled = false; }
   }
+});
+document.addEventListener('change', e => {
+  if (e.target.matches('[data-show]')) e.target.closest('form').pw.type = e.target.checked ? 'text' : 'password';
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('.pwForm'); if (!f) return;
+  e.preventDefault();
+  const pw = f.pw.value;
+  if (pw.length < 6) return toast('كلمة المرور لازم ٦ أحرف أو أكثر');
+  const b = f.querySelector('button[type=submit]'); b.disabled = true;
+  const r = await fetch('/api/password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) }).catch(() => null);
+  b.disabled = false;
+  if (!r || !r.ok) return toast('ما انحفظت، حاول مرة ثانية');
+  me.has_password = true;
+  fbq('trackCustom', 'password_set');
+  const card = $('#pwCard');
+  if (card) { card.innerHTML = '<h3 style="margin-top:0">١. اختر كلمة مرور</h3><p class="small" style="margin:0">✅ محفوظة. تدخل بعدين بإيميلك وكلمة المرور من أي جوال.</p>'; $('[data-act=saved]').disabled = false; }
+  else { f.reset(); toast('تم حفظ كلمة المرور ✓'); }
 });
 window.addEventListener('hashchange', () => me && go(location.hash.slice(1)));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

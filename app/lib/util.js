@@ -98,3 +98,17 @@ export function normPhone(s) {
   if (d.startsWith('5') && d.length === 9) d = '966' + d;
   return d.length >= 9 ? d : '';
 }
+
+// ---------- passwords (scrypt, built into Node) ----------
+const SCRYPT = { N: 16384, r: 8, p: 1 };
+export function hashPassword(pw) {
+  const salt = crypto.randomBytes(16);
+  return `s1$${salt.toString('base64url')}$${crypto.scryptSync(String(pw), salt, 32, SCRYPT).toString('base64url')}`;
+}
+export function checkPassword(pw, stored) {
+  const [v, salt, hash] = String(stored || '').split('$');
+  if (v !== 's1' || !salt || !hash) return false;
+  const a = crypto.scryptSync(String(pw), Buffer.from(salt, 'base64url'), 32, SCRYPT), b = Buffer.from(hash, 'base64url');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+export const PW_MIN = 6;

@@ -18,18 +18,21 @@
   <div class="brand" style="font-size:44px;text-align:center">نَفَس</div>
   <p class="muted" style="text-align:center;margin-top:0">برنامجك لترك التدخين بدون ما تعتمد على قوة الإرادة</p>
   <div class="banner" id="msg" hidden></div>
-  <form id="p" class="card" novalidate>
-    <h2>عندك رابط دخولك؟</h2>
-    <p class="muted small" style="margin:0">افتح واتساب، انسخ رابط دخولك اللي أرسلته لنفسك، والصقه هنا.</p>
-    <input id="link" class="field" type="url" inputmode="url" autocomplete="off" placeholder="الصق الرابط هنا">
-    <button class="cta" type="submit">ادخل</button>
-  </form>
   <form id="f" class="card" novalidate>
-    <h2>أو ادخل بالإيميل</h2>
-    <p class="muted small" style="margin:0">اكتب الإيميل اللي اشتركت فيه، ونرسل لك رابط دخول.</p>
-    <label for="email" class="small" style="display:block;margin-top:10px">الإيميل</label>
-    <input id="email" class="field" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required>
-    <button class="cta" type="submit">أرسل رابط الدخول</button>
+    <h2>تسجيل الدخول</h2>
+    <label for="email" class="small" style="display:block;margin-top:6px">الإيميل</label>
+    <input id="email" class="field" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com" required>
+    <label for="pw" class="small" style="display:block">كلمة المرور</label>
+    <input id="pw" class="field" type="password" autocomplete="current-password" required>
+    <button class="cta" type="submit">ادخل</button>
+    <p class="small" style="text-align:center;margin:12px 0 0"><button type="button" class="link" id="forgot" style="background:none;border:0;color:inherit;text-decoration:underline">نسيت كلمة المرور؟</button></p>
+  </form>
+  <form id="p" class="card" novalidate hidden>
+    <h2>نسيت كلمة المرور؟</h2>
+    <p class="muted small" style="margin:0">لو حفظت رابط الدخول الاحتياطي، الصقه هنا وغيّر كلمة المرور من «حسابي».</p>
+    <input id="link" class="field" type="url" inputmode="url" autocomplete="off" placeholder="الصق الرابط هنا">
+    <button class="cta" type="submit">ادخل بالرابط</button>
+    <p class="muted small" id="support" style="margin:10px 0 0">ما عندك الرابط؟ تواصل معنا ونرجع لك الدخول.</p>
   </form>
   <p class="note" style="text-align:center">ما عندك اشتراك؟ <a href="https://ksa-apps.github.io/plan/smoking.html">ابدأ الاختبار المجاني</a></p>
 </main>
@@ -38,7 +41,11 @@ const msg = document.getElementById('msg'), f = document.getElementById('f');
 const show = (t, ok) => { msg.hidden = false; msg.textContent = t; msg.style.background = ok ? 'rgb(54 209 196/.12)' : ''; msg.style.borderColor = ok ? 'rgb(54 209 196/.4)' : ''; };
 const q = new URLSearchParams(location.search);
 if (q.has('expired')) show('الرابط انتهى أو مستخدم من قبل. اطلب رابط جديد.');
-if (q.has('pending')) show('دفعك قيد التأكيد. بيوصلك إيميل فيه رابط الدخول خلال دقائق.', true);
+if (q.has('pending')) {
+  const sid = q.get('sid'), n = +q.get('n') || 0;
+  if (sid && n < 6) { show('نأكد دفعك… لحظات.', true); setTimeout(() => location.replace(`/api/welcome?sid=${encodeURIComponent(sid)}&n=${n}`), 3000); }
+  else show('دفعك وصل لكن التأكيد تأخر. حدّث الصفحة بعد دقيقة، أو تواصل معنا.', true);
+}
 fetch('/api/me').then(r => { if (r.ok) location.replace('/app'); }).catch(() => {});
 const pf = document.getElementById('p');
 pf.onsubmit = e => {
@@ -49,14 +56,18 @@ pf.onsubmit = e => {
   if (!t) return show('الرابط مو صحيح. انسخ الرابط كامل من رسالة واتساب.');
   location.href = '/api/verify?t=' + encodeURIComponent(t);
 };
+document.getElementById('forgot').onclick = () => { pf.hidden = false; pf.scrollIntoView({ behavior: 'smooth' }); };
 f.onsubmit = async e => {
   e.preventDefault();
-  const email = f.email.value.trim();
+  const email = f.email.value.trim(), password = f.pw.value;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show('اكتب إيميل صحيح.');
-  const b = f.querySelector('button'); b.disabled = true; b.textContent = 'جاري الإرسال…';
-  await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) }).catch(() => {});
-  show('لو الإيميل مسجل عندنا، وصلك رابط الدخول الحين. شيّك على البريد (وملف الرسائل غير المرغوبة).', true);
-  b.disabled = false; b.textContent = 'أرسل رابط الدخول';
+  if (!password) return show('اكتب كلمة المرور.');
+  const b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'جاري الدخول…';
+  const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) }).catch(() => null);
+  b.disabled = false; b.textContent = 'ادخل';
+  if (r && r.ok) return location.replace('/app');
+  if (r && r.status === 429) return show('محاولات كثيرة. انتظر ربع ساعة وحاول مرة ثانية.');
+  show(r && r.status === 401 ? 'الإيميل أو كلمة المرور غير صحيحة. لو ما اخترت كلمة مرور بعد، استخدم «نسيت كلمة المرور؟».' : 'صار خطأ، حاول مرة ثانية.');
 };
 </script>
 </body>

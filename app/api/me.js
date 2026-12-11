@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     res.setHeader('Set-Cookie', sessionCookie(uid)); // rolling session: active users never get logged out
     return send(res, 200, {
       email: u.email, status: u.status, plan: u.plan, start_date: u.start_date, today: ksaDate(),
-      quiz: u.quiz || {}, checkins, can_manage: !!u.stripe_customer,
+      quiz: u.quiz || {}, checkins, can_manage: !!u.stripe_customer, has_password: !!u.pw_hash,
       access_link: accessLink(uid),
     });
   } catch (e) {
