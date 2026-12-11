@@ -2,6 +2,7 @@
 // Keys match the answer options in the Smoking quiz (smoking.html) exactly.
 
 export const BRAND = 'نَفَس';
+export const SUPPORT_EMAIL = 'aestheticssimple@gmail.com';
 
 // ---------- baseline from quiz ----------
 // cigarettes (or sessions) per day the plan starts from

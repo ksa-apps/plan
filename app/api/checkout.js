@@ -26,6 +26,7 @@ export default async function handler(req, res) {
       phone_number_collection: { enabled: 'true' },
       allow_promotion_codes: 'true',
       locale: 'auto',
+      custom_text: { submit: { message: 'ضمان استرجاع خلال ٣٠ يوم من أول دفعة. يتجدد تلقائيًا وتقدر تلغي أي وقت. للاسترجاع: aestheticssimple@gmail.com — الشروط: ' + appUrl('/terms') } },
       metadata: { vid: id, plan },
       subscription_data: { metadata: { vid: id, plan } },
       success_url: appUrl('/api/welcome?sid={CHECKOUT_SESSION_ID}'),

@@ -32,7 +32,7 @@
 fbq('init','1168015845620203');fbq('track','PageView');
 </script>
 <script type="module">
-import { BASELINE, WEEKLY_SPEND, QUIT_DAY, PHASES, TRIGGERS, FEARS, KIND_NOTES, HEALTH, HEALTH_NOTE, SOS, LESSONS, dailyTarget } from '/content.js';
+import { SUPPORT_EMAIL, BASELINE, WEEKLY_SPEND, QUIT_DAY, PHASES, TRIGGERS, FEARS, KIND_NOTES, HEALTH, HEALTH_NOTE, SOS, LESSONS, dailyTarget } from '/content.js';
 
 const $ = s => document.querySelector(s);
 const ar = n => Number(n).toLocaleString('ar-SA', { maximumFractionDigits: 0 });
@@ -174,6 +174,9 @@ const views = {
     <div class="card"><h3 style="margin-top:0">🔑 ${me.has_password ? 'غيّر كلمة المرور' : 'اختر كلمة مرور'}</h3>${pwForm(me.has_password ? 'احفظ كلمة المرور الجديدة' : 'احفظ كلمة المرور')}</div>
     <div class="card"><h3 style="margin-top:0">🔗 رابط دخول احتياطي</h3><p class="muted small" style="margin:0 0 10px">يدخلك بدون كلمة مرور. احفظه عندك ولا تشاركه مع أحد.</p>${accessBlock()}</div>
     <div class="card"><h3 style="margin-top:0">📲 ثبّت نَفَس على شاشتك</h3>${homeSteps()}</div>
+    <div class="card"><h3 style="margin-top:0">💬 تحتاج مساعدة؟</h3><p class="muted small" style="margin:0">للاسترجاع (خلال ٣٠ يوم من أول دفعة) أو أي سؤال، راسلنا من إيميلك المسجل:</p>
+      <p style="margin:8px 0 0"><a dir="ltr" href="mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('نَفَس — ' + me.email)}">${SUPPORT_EMAIL}</a></p>
+      <p class="small" style="margin:10px 0 0"><a href="/terms">الشروط وسياسة الاسترجاع</a> · <a href="/privacy">الخصوصية</a></p></div>
     <p style="text-align:center"><a href="/api/logout">تسجيل الخروج</a></p>
     <p class="note" style="text-align:center">${esc(HEALTH_NOTE)}</p>`;
   },

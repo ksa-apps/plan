@@ -152,6 +152,8 @@ const PIXEL_ID = '1168015845620203';        // your Meta Pixel ID, e.g. '1234567
 const LEAD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbylHuhKMCHdRvh5ScmNaz0IxQ_hPSS8HEkOksOuM5DLs27iPjpD-5dKhRxPE9-C81Wbhg/exec';   // Google Apps Script web app URL (see doc, section 6)
 const BRAND = 'نَفَس';  // app name shown in the header
 const FUNNEL = 'smoking';
+const SELLS = FUNNEL === 'smoking'; // real product: real privacy text, no fake codes, renewal + refund terms
+const APP_ORIGIN = 'https://nafas-livid.vercel.app';
 /* Images: put them in an "img" folder next to this file with these names.
    Missing images fall back to a soft placeholder, so the funnel works without them. */
 /* ===================================================== */
@@ -381,12 +383,12 @@ function render(){
   track('quiz_complete',{},true);track('CompleteRegistration',{step:'quiz_complete'});
   h=cfg.result(state)+dock('احصل على خطتي');
  }else if(s.type==='price'){
-  const code=state.name?`${state.name}-إطلاق`:'';
-  h=`<div class="promo"><span>🎁 خصم الإطلاق محجوز لك</span></div><h2 style="text-align:center">${s.q}</h2>${code?`<div class="code"><span>كود الخصم المطبق</span><b>${esc(code)}</b></div>`:''}${planCards(s.plans)}${s.note?`<p class="note" style="text-align:center">${s.note}</p>`:''}`;
+  const code=SELLS?'':(state.name?`${state.name}-إطلاق`:'');
+  h=`<div class="promo"><span>🎁 خصم الإطلاق محجوز لك</span></div><h2 style="text-align:center">${s.q}</h2>${code?`<div class="code"><span>كود الخصم المطبق</span><b>${esc(code)}</b></div>`:''}${planCards(s.plans)}${s.note?`<p class="note" style="text-align:center">${s.note}</p>`:''}${SELLS?`<p class="note" style="text-align:center;font-size:12px">يتجدد تلقائيًا وتقدر تلغي أي وقت. بالاشتراك توافق على <a href="${APP_ORIGIN}/terms" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">الشروط وسياسة الاسترجاع</a>.</p>`:''}`;
  }else if(s.type==='paywall'){
   track('quiz_complete',{},true);track('CompleteRegistration',{step:'quiz_complete'});
-  const code=state.name?`${state.name}-إطلاق`:'إطلاق';
-  h=`<div class="promo"><span>🎁 خصم الإطلاق محجوز لك</span><button id="jump">متابعة</button></div><div class="splash" style="width:min(220px,60vw)" aria-hidden="true">${img(s.img,s.fb)}</div><h1>${s.title}</h1>${cfg.result(state)}<div class="code"><span>كود الخصم المطبق</span><b>${esc(code)}</b></div><h2 id="plans" style="text-align:center">اختر خطتك</h2>${planCards(cfg.plans)}`;
+  const code=SELLS?'':(state.name?`${state.name}-إطلاق`:'إطلاق');
+  h=`<div class="promo"><span>🎁 خصم الإطلاق محجوز لك</span><button id="jump">متابعة</button></div><div class="splash" style="width:min(220px,60vw)" aria-hidden="true">${img(s.img,s.fb)}</div><h1>${s.title}</h1>${cfg.result(state)}${code?`<div class="code"><span>كود الخصم المطبق</span><b>${esc(code)}</b></div>`:''}<h2 id="plans" style="text-align:center">اختر خطتك</h2>${planCards(cfg.plans)}`;
  }else if(s.type==='capture'){
   h=`<h2>${s.q}</h2><form id="cap" novalidate><input class="field ltr" id="contact" type="text" inputmode="email" autocomplete="email" placeholder="${s.ph}" aria-label="${s.ph}" value="${esc(state.contact||'')}"><div class="err" id="err"></div><p class="lock">🔒 بياناتك سرية ولن نشاركها مع أي جهة.</p><button class="cta" type="submit">${s.btn}</button></form>`;
  }else if(s.type==='done'){
@@ -463,6 +465,7 @@ function bind(s){
  if(s.type==='done')q('#share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);q('#shared').textContent='تم نسخ الرابط ✓'}catch(e){q('#shared').textContent=location.href}};
 }
 
+if(SELLS)document.querySelector('#priv p').innerHTML=`نستخدم إجاباتك وإيميلك أو رقمك لبناء خطتك وتشغيل حسابك، ونقيس أداء إعلاناتنا عن طريق Meta Pixel. الدفع يتم عن طريق Stripe ولا نشوف بيانات بطاقتك. ما نبيع بياناتك، وتقدر تطلب حذفها في أي وقت على <a href="mailto:aestheticssimple@gmail.com" dir="ltr">aestheticssimple@gmail.com</a>.<br><br><a href="${APP_ORIGIN}/privacy" target="_blank" rel="noopener">سياسة الخصوصية كاملة</a> · <a href="${APP_ORIGIN}/terms" target="_blank" rel="noopener">الشروط وسياسة الاسترجاع</a>`;
 document.getElementById('privBtn').onclick=()=>document.getElementById('priv').showModal();
 document.getElementById('privClose').onclick=()=>document.getElementById('priv').close();
 render();
