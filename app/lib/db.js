@@ -6,7 +6,8 @@ async function call(method, path, body, extraHeaders = {}) {
     method,
     headers: {
       apikey: env('SUPABASE_SERVICE_KEY'),
-      Authorization: `Bearer ${env('SUPABASE_SERVICE_KEY')}`,
+      // legacy service_role keys are JWTs and also go in Authorization; new sb_secret_ keys go in apikey only
+      ...(env('SUPABASE_SERVICE_KEY').startsWith('eyJ') ? { Authorization: `Bearer ${env('SUPABASE_SERVICE_KEY')}` } : {}),
       'Content-Type': 'application/json',
       Prefer: 'return=representation',
       ...extraHeaders,
