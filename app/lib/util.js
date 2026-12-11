@@ -2,6 +2,15 @@ import crypto from 'node:crypto';
 
 export const env = (k, d = '') => process.env[k] ?? d;
 
+// Internal signing secret: SESSION_SECRET if set, otherwise derived from the Supabase service key (never exposed).
+let _sk;
+export function sessionSecret() {
+  if (_sk) return _sk;
+  const base = env('SESSION_SECRET') || env('SUPABASE_SERVICE_KEY');
+  if (!base) throw new Error('no secret configured');
+  return (_sk = crypto.createHash('sha256').update('nafas-session:' + base).digest('hex'));
+}
+
 const ALLOWED_ORIGINS = () => env('ALLOWED_ORIGINS', 'https://ksa-apps.github.io').split(',').map(s => s.trim());
 
 export function cors(req, res) {
@@ -52,13 +61,13 @@ export function query(req) {
 const b64u = b => Buffer.from(b).toString('base64url');
 export function sign(payload, ttlSec) {
   const body = b64u(JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + ttlSec }));
-  const mac = crypto.createHmac('sha256', env('SESSION_SECRET')).update(body).digest('base64url');
+  const mac = crypto.createHmac('sha256', sessionSecret()).update(body).digest('base64url');
   return `${body}.${mac}`;
 }
 export function verify(token) {
   if (!token || !token.includes('.')) return null;
   const [body, mac] = token.split('.');
-  const good = crypto.createHmac('sha256', env('SESSION_SECRET')).update(body).digest('base64url');
+  const good = crypto.createHmac('sha256', sessionSecret()).update(body).digest('base64url');
   if (mac.length !== good.length || !crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(good))) return null;
   try {
     const p = JSON.parse(Buffer.from(body, 'base64url').toString());

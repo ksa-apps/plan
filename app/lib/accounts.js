@@ -3,7 +3,7 @@ import { sendEmail } from './notify.js';
 import { env, ksaDate, sign, normPhone } from './util.js';
 import { EMAIL } from '../public/content.js';
 
-export const appUrl = (p = '') => `${env('APP_URL').replace(/\/$/, '')}${p}`;
+export const appUrl = (p = '') => `${(env('APP_URL') || (env('VERCEL_PROJECT_PRODUCTION_URL') ? 'https://' + env('VERCEL_PROJECT_PRODUCTION_URL') : '')).replace(/\/$/, '')}${p}`;
 
 export function loginLink(uid) {
   return appUrl(`/api/verify?t=${encodeURIComponent(sign({ uid, k: 'login' }, 30 * 60))}`);

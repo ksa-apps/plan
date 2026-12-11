@@ -10,7 +10,9 @@ export function dayNumber(start, today) {
 }
 
 export default async function handler(req, res) {
-  if (req.headers.authorization !== `Bearer ${env('CRON_SECRET')}` || !env('CRON_SECRET')) return send(res, 401, { error: 'auth' });
+  // With CRON_SECRET set, Vercel sends it as a Bearer token. Without it, only accept Vercel's cron runner.
+  const okAuth = env('CRON_SECRET') ? req.headers.authorization === `Bearer ${env('CRON_SECRET')}` : /vercel-cron/i.test(req.headers['user-agent'] || '');
+  if (!okAuth) return send(res, 401, { error: 'auth' });
   const today = ksaDate();
   const users = await db.list('users', 'status=eq.active&select=id,email,phone,quiz,start_date,last_email_day');
   let sent = 0, skipped = 0, failed = 0;

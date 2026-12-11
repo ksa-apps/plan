@@ -1,4 +1,4 @@
-// One-time setup, run after deploy: POST with header "x-setup-secret: <SETUP_SECRET>".
+// One-time setup, run after deploy: POST /api/admin-setup (disabled once STRIPE_WEBHOOK_SECRET is set).
 // Creates (or reuses) the نَفَس product, the 3 SAR prices, the customer portal config and the webhook endpoint.
 // Returns the webhook signing secret ONCE (only when the endpoint is newly created): paste it into STRIPE_WEBHOOK_SECRET.
 import { send, env } from '../lib/util.js';
@@ -7,7 +7,10 @@ import { appUrl } from '../lib/accounts.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'method' });
-  if (!env('SETUP_SECRET') || req.headers['x-setup-secret'] !== env('SETUP_SECRET')) return send(res, 401, { error: 'auth' });
+  // Runs only before the webhook secret is configured (first setup), or with SETUP_SECRET if one is set.
+  const bySecret = env('SETUP_SECRET') && req.headers['x-setup-secret'] === env('SETUP_SECRET');
+  if (!bySecret && env('STRIPE_WEBHOOK_SECRET')) return send(res, 403, { error: 'already configured' });
+  if (!env('STRIPE_SECRET_KEY')) return send(res, 400, { error: 'STRIPE_SECRET_KEY missing' });
   const out = { prices: {} };
   try {
     // product
