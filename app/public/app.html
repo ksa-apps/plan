@@ -217,8 +217,8 @@ const chromeHref = () => { const u = new URL(me.access_link); return `intent://$
 
 function homeSteps() {
   if (standalone) return '<p class="small" style="margin:0">✅ نَفَس مثبت على شاشتك الرئيسية.</p>';
-  if (isIOS && inApp) return '<p class="small muted" style="margin:0">أنت الحين داخل متصفح فيسبوك أو إنستقرام. افتح رابطك من واتساب (بيفتح في سفاري)، بعدين اضغط زر المشاركة <b>⬆️</b> تحت ← <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>';
-  if (isIOS) return '<p class="small muted" style="margin:0">اضغط زر المشاركة <b>⬆️</b> تحت ← <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>«إضافة»</b>. أول مرة تفتحه من الشاشة، الصق رابطك من واتساب.</p>';
+  if (isIOS && inApp) return '<p class="small muted" style="margin:0">أنت الحين داخل متصفح فيسبوك أو إنستقرام. افتح رابطك من واتساب في <b>سفاري</b>، بعدين اضغط <b>•••</b> أو زر المشاركة <b>⬆️</b> ← <b>«مشاركة»</b> ← انزل تحت واختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>';
+  if (isIOS) return '<p class="small muted" style="margin:0">في سفاري اضغط <b>•••</b> أو زر المشاركة <b>⬆️</b> ← <b>«مشاركة»</b> ← انزل تحت واختر <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>«إضافة»</b>. أول مرة تفتحه من الشاشة، الصق رابطك من واتساب.</p>';
   if (isAndroid && inApp) return `<a class="cta" style="display:block;text-align:center;text-decoration:none" href="${esc(chromeHref())}">افتح في كروم</a><p class="small muted" style="margin:6px 0 0">بعدها من قائمة كروم <b>⋮</b> اختر <b>«تثبيت التطبيق»</b>.</p>`;
   return `<button class="cta" data-act="install" ${installEvt ? '' : 'hidden'}>📲 ثبّت التطبيق</button><p class="small muted" style="margin:6px 0 0">أو من قائمة المتصفح <b>⋮</b> ← <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>`;
 }
