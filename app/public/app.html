@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06051a">
+<title>نَفَس</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Noto+Naskh+Arabic:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><div class="brand">نَفَس</div><div class="pill" id="dayPill">…</div><button class="sos" id="sosBtn" hidden>🆘 طوارئ</button></header>
+<main class="wrap" id="view" aria-live="polite"><p class="muted" style="margin-top:40px;text-align:center">جاري التحميل…</p></main>
+<nav class="tabs" id="tabs" hidden><div class="in">
+  <button data-tab="home"><span>🏠</span>الرئيسية</button>
+  <button data-tab="plan"><span>🗺️</span>خطتي</button>
+  <button data-tab="lessons"><span>📖</span>الدروس</button>
+  <button data-tab="health"><span>🫁</span>صحتي</button>
+  <button data-tab="account"><span>⚙️</span>حسابي</button>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// Meta Pixel (same dataset as the funnel)
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1168015845620203');fbq('track','PageView');
+</script>
+<script type="module">
+import { BASELINE, WEEKLY_SPEND, QUIT_DAY, PHASES, TRIGGERS, FEARS, KIND_NOTES, HEALTH, HEALTH_NOTE, SOS, LESSONS, dailyTarget } from '/content.js';
+
+const $ = s => document.querySelector(s);
+const ar = n => Number(n).toLocaleString('ar-SA', { maximumFractionDigits: 0 });
+const num = n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); };
+const addDays = (iso, n) => new Date(Date.parse(iso) + n * 86400e3).toISOString().slice(0, 10);
+
+let me, S; // me = server data, S = derived plan
+
+// ---------- purchase event (once) ----------
+const qp = new URLSearchParams(location.search);
+if (qp.get('new') === '1') {
+  const tx = qp.get('tx') || 'x';
+  if (!store.get('purchased_' + tx)) {
+    fbq('track', 'Purchase', { value: Number(qp.get('v')) || 0, currency: 'SAR', content_name: 'nafas' }, { eventID: 'p_' + tx });
+    store.set('purchased_' + tx, 1);
+  }
+  history.replaceState(null, '', '/app');
+}
+
+// ---------- data ----------
+async function load() {
+  const r = await fetch('/api/me', { credentials: 'same-origin' });
+  if (r.status === 401) { location.href = '/'; return; }
+  if (!r.ok) { $('#view').innerHTML = '<div class="banner">صار خطأ في التحميل. حاول بعد شوي.</div>'; return; }
+  me = await r.json();
+  derive();
+  $('#tabs').hidden = false; $('#sosBtn').hidden = false;
+  go(location.hash.slice(1) || 'home');
+}
+
+function derive() {
+  const q = me.quiz || {};
+  const base = BASELINE[q.amount] || BASELINE['٥–١٠'];
+  const weekly = WEEKLY_SPEND[q.spend] ?? 75;
+  const day = Math.max(1, Math.floor((Date.parse(me.today) - Date.parse(me.start_date)) / 86400e3) + 1);
+  const quitDate = addDays(me.start_date, QUIT_DAY - 1);
+  const logs = Object.fromEntries((me.checkins || []).map(c => [c.day, c]));
+  const perUnit = base.n > 0 ? (weekly / 7) / base.n : 0;
+  let avoided = 0;
+  for (const c of me.checkins || []) avoided += Math.max(0, base.n - c.count);
+  // smoke-free streak (from quit day, consecutive logged zero days ending today or yesterday)
+  let streak = 0;
+  for (let d = logs[me.today] ? me.today : addDays(me.today, -1); d >= quitDate; d = addDays(d, -1)) {
+    if (logs[d] && logs[d].count === 0) streak++; else break;
+  }
+  const triggers = (Array.isArray(q.triggers) ? q.triggers : [q.triggers]).filter(t => TRIGGERS[t]);
+  S = { q, base, weekly, day, quitDate, logs, avoided, saved: avoided * perUnit, streak, triggers: triggers.length ? triggers : Object.keys(TRIGGERS).slice(0, 3),
+        target: dailyTarget(base.n, day), phase: PHASES.find(p => day >= p.from && day <= p.to) || PHASES.at(-1) };
+  $('#dayPill').textContent = `اليوم ${ar(day)} من خطتك`;
+}
+
+// ---------- views ----------
+const views = {
+  home() {
+    const today = S.logs[me.today] || { count: 0, triggers: [] };
+    const tgt = S.target, unit = S.base.unit;
+    const lesson = LESSONS[Math.min(S.day, LESSONS.length) - 1];
+    const pct = S.base.n ? Math.min(100, Math.round(today.count / Math.max(1, S.base.n) * 100)) : 0;
+    const allTrig = Object.keys(TRIGGERS);
+    return `
+    ${me.status !== 'active' ? `<div class="banner">اشتراكك غير نشط. ${me.can_manage ? '<button class="btn" data-act="portal">جدد اشتراكك</button>' : ''}</div>` : ''}
+    <div class="card glow">
+      <div class="row"><h2 style="margin:0">${esc(S.phase.name)}</h2><span class="pill">${S.day >= QUIT_DAY ? '🎯 بعد يوم الترك' : `يوم الترك: اليوم ${ar(QUIT_DAY)}`}</span></div>
+      <p class="muted small" style="margin:6px 0 0">${esc(S.phase.desc)}</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <h3>${S.day <= 3 ? 'كم دخنت اليوم؟' : (tgt === 0 ? 'هدفك اليوم: صفر' : `هدفك اليوم: ${ar(tgt)} ${unit} كحد أقصى`)}</h3>
+      <div class="counter"><button data-act="minus" aria-label="نقص">−</button><div class="n" id="cnt">${num(today.count)}</div><button data-act="plus" aria-label="زيد">+</button></div>
+      <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      <p class="small muted" style="margin:10px 0 4px">وش كان المحفز؟ (اختياري)</p>
+      <div class="chips">${allTrig.map(t => `<button class="chip" data-trig="${esc(t)}" aria-pressed="${today.triggers.includes(t)}">${esc(t)}</button>`).join('')}</div>
+    </div>
+    <div class="grid3">
+      <div class="stat"><b>${num(S.saved)}</b><span>ريال وفرتها</span></div>
+      <div class="stat"><b>${num(S.avoided)}</b><span>${S.base.n < 1 ? 'جلسة تجنبتها' : 'سيجارة تجنبتها'}</span></div>
+      <div class="stat"><b>${num(S.streak)}</b><span>يوم بدون تدخين</span></div>
+    </div>
+    <div class="card">
+      <p class="small muted" style="margin:0">درس اليوم</p>
+      <h3 style="margin:4px 0 6px">${esc(lesson.t)}</h3>
+      <button class="btn" data-lesson="${Math.min(S.day, LESSONS.length) - 1}">اقرأ الدرس (دقيقتين)</button>
+    </div>
+    ${S.q.reward ? `<div class="card"><p class="small muted" style="margin:0">مكافأتك</p><h3 style="margin:4px 0 0">${esc(S.q.reward)}</h3></div>` : ''}`;
+  },
+
+  plan() {
+    const rows = Array.from({ length: QUIT_DAY }, (_, i) => i + 1).map(d => {
+      const t = dailyTarget(S.base.n, d), log = S.logs[addDays(me.start_date, d - 1)];
+      const label = d <= 3 ? 'ملاحظة وتسجيل' : (t === 0 ? 'يوم الترك 🎯' : `${ar(t)} ${S.base.unit} كحد أقصى`);
+      return `<li><span class="dot ${d === S.day ? 'on' : ''}">${ar(d)}</span><div style="flex:1"><div>${label}</div>${log ? `<div class="small muted">سجلت: ${ar(log.count)}</div>` : ''}</div></li>`;
+    }).join('');
+    const kinds = (Array.isArray(S.q.kind) ? S.q.kind : [S.q.kind]).filter(k => KIND_NOTES[k]);
+    return `
+    <h1 style="margin-top:14px">خطتك الشخصية</h1>
+    <p class="muted">مبنية على إجاباتك: تبدأ من ${ar(S.base.n < 1 ? 1 : S.base.n)} ${S.base.unit} باليوم، وتوصل للصفر في اليوم ${ar(QUIT_DAY)}.</p>
+    <div class="card"><h2>محفزاتك وبدائلها</h2>
+      ${S.triggers.map(t => `<div style="margin-top:14px"><h3>${esc(t)}</h3><p class="muted small" style="margin:0 0 6px">${esc(TRIGGERS[t].why)}</p><ul style="margin:0;padding-inline-start:20px">${TRIGGERS[t].swaps.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>`).join('')}
+    </div>
+    ${FEARS[S.q.fear] ? `<div class="card"><h2>بخصوص خوفك: ${esc(S.q.fear)}</h2><p style="margin:0">${esc(FEARS[S.q.fear])}</p></div>` : ''}
+    ${kinds.map(k => `<div class="card"><h3>${esc(k)}</h3><p class="muted" style="margin:0">${esc(KIND_NOTES[k])}</p></div>`).join('')}
+    <div class="card"><h2>جدول الأسبوعين</h2><ul class="list">${rows}</ul></div>`;
+  },
+
+  lessons() {
+    const done = store.get('lessons_done', []);
+    return `<h1 style="margin-top:14px">الدروس</h1><p class="muted">درس جديد كل يوم. دقيقتين قراءة ومهمة وحدة.</p>
+    <div class="card"><ul class="list">${LESSONS.map((l, i) => {
+      const open = i < S.day;
+      return `<li><button class="lesson-btn" data-lesson="${i}" ${open ? '' : 'disabled'}><span class="dot ${done.includes(i) ? 'on' : (open ? '' : 'lock')}">${done.includes(i) ? '✓' : ar(i + 1)}</span><span><b>${esc(l.t)}</b><br><span class="small muted">${open ? 'اليوم ' + ar(i + 1) : '🔒 يفتح في اليوم ' + ar(i + 1)}</span></span></button></li>`;
+    }).join('')}</ul></div>`;
+  },
+
+  health() {
+    const quitMs = Date.parse(S.quitDate + 'T00:00:00+03:00');
+    const mins = Math.max(0, (Date.now() - quitMs) / 60000);
+    const started = S.day >= QUIT_DAY;
+    return `<h1 style="margin-top:14px">صحتك بعد الترك</h1>
+    <p class="muted">${started ? 'جسمك بدأ يتعافى من يوم الترك. كل مرحلة تنفتح مع الوقت.' : `هالمراحل تبدأ تنحسب من يوم الترك (اليوم ${ar(QUIT_DAY)}).`}</p>
+    <div class="card"><ul class="list">${HEALTH.map(h => {
+      const on = started && mins >= h.mins;
+      const p = started ? Math.min(100, Math.round(mins / h.mins * 100)) : 0;
+      return `<li><span class="dot ${on ? 'on' : ''}">${on ? '✓' : '⏳'}</span><div style="flex:1"><b>${h.t}</b><p class="small muted" style="margin:2px 0 6px">${esc(h.d)}</p><div class="bar"><i style="width:${p}%"></i></div></div></li>`;
+    }).join('')}</ul><p class="note">${esc(HEALTH_NOTE)}</p></div>`;
+  },
+
+  account() {
+    const planName = { m1: 'شهري', m3: '٣ شهور', y1: 'سنوي' }[me.plan] || '—';
+    return `<h1 style="margin-top:14px">حسابي</h1>
+    <div class="card"><div class="row"><span class="muted">الإيميل</span><span dir="ltr">${esc(me.email)}</span></div>
+      <div class="row" style="margin-top:8px"><span class="muted">الاشتراك</span><span>${planName} · ${me.status === 'active' ? 'نشط' : 'غير نشط'}</span></div>
+      <div class="row" style="margin-top:8px"><span class="muted">بداية الخطة</span><span dir="ltr">${esc(me.start_date)}</span></div></div>
+    ${me.can_manage ? '<button class="cta" data-act="portal">إدارة الاشتراك (تغيير أو إلغاء)</button>' : ''}
+    <div class="card"><h3>ثبّت التطبيق على جوالك</h3><p class="muted small" style="margin:0">آيفون: افتح الموقع في سفاري ← زر المشاركة ← "إضافة إلى الشاشة الرئيسية".<br>أندرويد: من قائمة كروم ← "تثبيت التطبيق".</p></div>
+    <p style="text-align:center"><a href="/api/logout">تسجيل الخروج</a></p>
+    <p class="note" style="text-align:center">${esc(HEALTH_NOTE)}</p>`;
+  },
+};
+
+function go(tab) {
+  if (!views[tab]) tab = 'home';
+  $('#view').innerHTML = views[tab]();
+  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
+  if (location.hash.slice(1) !== tab) history.replaceState(null, '', '#' + tab);
+  window.scrollTo(0, 0);
+}
+
+// ---------- actions ----------
+let saveTimer;
+async function saveToday(patch) {
+  const cur = S.logs[me.today] || { day: me.today, count: 0, triggers: [] };
+  const next = { ...cur, ...patch };
+  S.logs[me.today] = next;
+  const i = me.checkins.findIndex(c => c.day === me.today);
+  if (i >= 0) me.checkins[i] = next; else me.checkins.push(next);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    const r = await fetch('/api/checkin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ day: me.today, count: next.count, triggers: next.triggers }) });
+    if (r.ok) { derive(); toast('تم الحفظ ✓'); if ((location.hash.slice(1) || 'home') === 'home') go('home'); }
+    else toast('ما انحفظ، حاول مرة ثانية');
+  }, 600);
+}
+
+function openLesson(i) {
+  const l = LESSONS[i]; if (!l || i >= S.day) return;
+  const m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+  m.innerHTML = `<button class="x" aria-label="إغلاق">×</button><div style="max-width:480px;text-align:start;overflow:auto;max-height:90dvh">
+    <p class="muted small">الدرس ${ar(i + 1)}</p><h1>${esc(l.t)}</h1><p>${esc(l.b)}</p><div class="task"><b>مهمة اليوم:</b> ${esc(l.task)}</div>
+    <button class="cta" style="margin-top:18px">تم ✓</button></div>`;
+  document.body.appendChild(m);
+  const close = () => m.remove();
+  m.querySelector('.x').onclick = close;
+  m.querySelector('.cta').onclick = () => { const d = store.get('lessons_done', []); if (!d.includes(i)) d.push(i); store.set('lessons_done', d); close(); go(location.hash.slice(1) || 'home'); };
+}
+
+function openSOS() {
+  const { in: tin, hold, out, rounds } = SOS.breath;
+  const m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+  m.innerHTML = `<button class="x" aria-label="إغلاق">×</button><h1>${esc(SOS.title)}</h1>${SOS.lines.map(l => `<p class="muted" style="margin:2px 0">${esc(l)}</p>`).join('')}
+    <div class="breath" id="br">شهيق</div><p id="left" class="muted"></p>
+    <div class="chips" style="justify-content:center;max-width:420px">${SOS.quick.map(q => `<span class="chip">${esc(q)}</span>`).join('')}</div>`;
+  document.body.appendChild(m);
+  const br = m.querySelector('#br'), left = m.querySelector('#left');
+  let alive = true, r = 0;
+  const wait = ms => new Promise(res => setTimeout(res, ms));
+  (async () => {
+    while (alive && r < rounds) {
+      left.textContent = `الجولة ${ar(r + 1)} من ${ar(rounds)}`;
+      br.textContent = 'شهيق'; br.classList.add('big'); await wait(tin * 1000); if (!alive) break;
+      br.textContent = 'ثبّت'; await wait(hold * 1000); if (!alive) break;
+      br.textContent = 'زفير'; br.classList.remove('big'); await wait(out * 1000); r++;
+    }
+    if (alive) { br.textContent = '👏'; left.textContent = 'أحسنت. الرغبة عدّت.'; }
+  })();
+  m.querySelector('.x').onclick = () => { alive = false; m.remove(); };
+  fbq('trackCustom', 'sos_open');
+}
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button,[data-tab]'); if (!t) return;
+  if (t.dataset.tab) return go(t.dataset.tab);
+  if (t.id === 'sosBtn') return openSOS();
+  if (t.dataset.lesson !== undefined) return openLesson(+t.dataset.lesson);
+  if (t.dataset.trig) {
+    const cur = S.logs[me.today]?.triggers || [];
+    const on = cur.includes(t.dataset.trig);
+    t.setAttribute('aria-pressed', String(!on));
+    return saveToday({ triggers: on ? cur.filter(x => x !== t.dataset.trig) : [...cur, t.dataset.trig] });
+  }
+  const act = t.dataset.act;
+  if (act === 'plus' || act === 'minus') {
+    const c = Math.max(0, Math.min(99, (S.logs[me.today]?.count || 0) + (act === 'plus' ? 1 : -1)));
+    $('#cnt').textContent = num(c);
+    return saveToday({ count: c });
+  }
+  if (act === 'portal') {
+    t.disabled = true;
+    const r = await fetch('/api/portal', { method: 'POST' });
+    const j = await r.json().catch(() => ({}));
+    if (j.url) location.href = j.url; else { toast('ما قدرنا نفتح صفحة الاشتراك'); t.disabled = false; }
+  }
+});
+window.addEventListener('hashchange', () => me && go(location.hash.slice(1)));
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+load();
+</script>
+</body>
+</html>

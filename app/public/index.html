@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06051a">
+<title>نَفَس — تسجيل الدخول</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Noto+Naskh+Arabic:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="wrap" style="padding-top:12vh;max-width:440px">
+  <div class="brand" style="font-size:44px;text-align:center">نَفَس</div>
+  <p class="muted" style="text-align:center;margin-top:0">برنامجك لترك التدخين بدون ما تعتمد على قوة الإرادة</p>
+  <div class="banner" id="msg" hidden></div>
+  <form id="f" class="card" novalidate>
+    <h2>تسجيل الدخول</h2>
+    <p class="muted small" style="margin:0">اكتب الإيميل اللي اشتركت فيه، ونرسل لك رابط دخول.</p>
+    <label for="email" class="small" style="display:block;margin-top:10px">الإيميل</label>
+    <input id="email" class="field" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required>
+    <button class="cta" type="submit">أرسل رابط الدخول</button>
+  </form>
+  <p class="note" style="text-align:center">ما عندك اشتراك؟ <a href="https://ksa-apps.github.io/plan/smoking.html">ابدأ الاختبار المجاني</a></p>
+</main>
+<script>
+const msg = document.getElementById('msg'), f = document.getElementById('f');
+const show = (t, ok) => { msg.hidden = false; msg.textContent = t; msg.style.background = ok ? 'rgb(54 209 196/.12)' : ''; msg.style.borderColor = ok ? 'rgb(54 209 196/.4)' : ''; };
+const q = new URLSearchParams(location.search);
+if (q.has('expired')) show('الرابط انتهى أو مستخدم من قبل. اطلب رابط جديد.');
+if (q.has('pending')) show('دفعك قيد التأكيد. بيوصلك إيميل فيه رابط الدخول خلال دقائق.', true);
+fetch('/api/me').then(r => { if (r.ok) location.replace('/app'); }).catch(() => {});
+f.onsubmit = async e => {
+  e.preventDefault();
+  const email = f.email.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show('اكتب إيميل صحيح.');
+  const b = f.querySelector('button'); b.disabled = true; b.textContent = 'جاري الإرسال…';
+  await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) }).catch(() => {});
+  show('لو الإيميل مسجل عندنا، وصلك رابط الدخول الحين. شيّك على البريد (وملف الرسائل غير المرغوبة).', true);
+  b.disabled = false; b.textContent = 'أرسل رابط الدخول';
+};
+</script>
+</body>
+</html>

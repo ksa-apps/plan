@@ -1,0 +1,20 @@
+// GET -> the signed-in user's profile, quiz answers and check-ins
+import { send, currentUid, ksaDate } from '../lib/util.js';
+import { db } from '../lib/db.js';
+
+export default async function handler(req, res) {
+  const uid = currentUid(req);
+  if (!uid) return send(res, 401, { error: 'auth' });
+  try {
+    const u = await db.one('users', { id: uid });
+    if (!u) return send(res, 401, { error: 'auth' });
+    const checkins = await db.list('checkins', `user_id=eq.${uid}&select=day,count,triggers&order=day.asc`);
+    return send(res, 200, {
+      email: u.email, status: u.status, plan: u.plan, start_date: u.start_date, today: ksaDate(),
+      quiz: u.quiz || {}, checkins, can_manage: !!u.stripe_customer,
+    });
+  } catch (e) {
+    console.error('me', e.message);
+    return send(res, 500, { error: 'server' });
+  }
+}

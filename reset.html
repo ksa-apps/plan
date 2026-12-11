@@ -397,7 +397,22 @@ function render(){
 }
 
 function contactOk(v,emailOnly){const m=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),p=/^\+?[0-9٠-٩\s-]{8,16}$/.test(v);return emailOnly?m:(m||p)}
-function choosePlan(p){state.plan=p.n;state.plan_price=p.p;track('InitiateCheckout',{value:p.p,currency:'SAR',content_name:p.n});sendLead({step:'price_click'});next()}
+// Real checkout (only when CHECKOUT_API is set and this funnel sells live). Empty = fake-door waitlist.
+const CHECKOUT_API = '';
+const LIVE_FUNNELS = ['smoking'];
+const PLAN_KEYS = {49:'m1',99:'m3',199:'y1'};
+function choosePlan(p){state.plan=p.n;state.plan_price=p.p;track('InitiateCheckout',{value:p.p,currency:'SAR',content_name:p.n});sendLead({step:'price_click'});
+ const key=PLAN_KEYS[p.p];
+ if(CHECKOUT_API&&LIVE_FUNNELS.includes(FUNNEL)&&key){
+  document.querySelectorAll('button.price').forEach(b=>{b.disabled=true});
+  const vid=state._vid||(state._vid='v_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+  const quiz=Object.fromEntries(Object.entries(state).filter(([k])=>!k.startsWith('_')));
+  fetch(CHECKOUT_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:key,contact:state.contact||'',quiz,vid})})
+   .then(r=>r.json()).then(j=>{if(j.url)location.href=j.url;else throw 0})
+   .catch(()=>{document.querySelectorAll('button.price').forEach(b=>{b.disabled=false});alert('صار خطأ في فتح صفحة الدفع. حاول مرة ثانية.')});
+  return;
+ }
+ next()}
 
 function bind(s){
  const q=x=>app.querySelector(x);

@@ -1,0 +1,44 @@
+import { db } from './db.js';
+import { sendEmail } from './notify.js';
+import { env, ksaDate, sign, normPhone } from './util.js';
+import { EMAIL } from '../public/content.js';
+
+export const appUrl = (p = '') => `${env('APP_URL').replace(/\/$/, '')}${p}`;
+
+export function loginLink(uid) {
+  return appUrl(`/api/verify?t=${encodeURIComponent(sign({ uid, k: 'login' }, 30 * 60))}`);
+}
+
+// Called by both the Stripe webhook and the post-checkout redirect. Safe to run twice.
+export async function activateFromCheckout(session) {
+  if (session.mode === 'subscription' ? session.status !== 'complete' : session.payment_status !== 'paid') return null;
+  const email = (session.customer_details?.email || session.customer_email || '').toLowerCase().trim();
+  if (!email) return null;
+  const vid = session.client_reference_id || session.metadata?.vid || '';
+  const lead = vid ? await db.one('leads', { vid }) : null;
+  const phone = normPhone(session.customer_details?.phone || lead?.contact || '');
+
+  const patch = {
+    email,
+    plan: session.metadata?.plan || null,
+    status: 'active',
+    stripe_customer: session.customer || null,
+    stripe_sub: session.subscription || null,
+    ...(phone ? { phone } : {}),
+  };
+
+  let user = await db.one('users', { email });
+  if (user) {
+    await db.update('users', { id: user.id }, patch);
+    user = { ...user, ...patch };
+  } else {
+    user = await db.insert('users', { ...patch, quiz: lead?.quiz || {}, start_date: ksaDate() });
+  }
+
+  if (!user.welcomed) {
+    await db.update('users', { id: user.id }, { welcomed: true });
+    try { await sendEmail(email, EMAIL.welcomeSubject, EMAIL.welcomeBody(loginLink(user.id))); }
+    catch (e) { console.error('welcome email', e.message); }
+  }
+  return user;
+}
