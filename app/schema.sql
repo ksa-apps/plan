@@ -37,3 +37,8 @@ create table if not exists public.checkins (
 alter table public.users enable row level security;
 alter table public.leads enable row level security;
 alter table public.checkins enable row level security;
+
+-- Only the server (service_role) may use these tables through the API. anon/authenticated get nothing.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.users, public.leads, public.checkins to service_role;
+revoke all on public.users, public.leads, public.checkins from anon, authenticated;
