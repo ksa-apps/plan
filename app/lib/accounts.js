@@ -9,6 +9,11 @@ export function loginLink(uid) {
   return appUrl(`/api/verify?t=${encodeURIComponent(sign({ uid, k: 'login' }, 30 * 60))}`);
 }
 
+// Long-lived private link the buyer saves (WhatsApp / home screen) so they can get back in without email.
+export function accessLink(uid) {
+  return appUrl(`/api/verify?t=${encodeURIComponent(sign({ uid, k: 'access' }, 365 * 86400))}`);
+}
+
 // Called by both the Stripe webhook and the post-checkout redirect. Safe to run twice.
 export async function activateFromCheckout(session) {
   if (session.mode === 'subscription' ? session.status !== 'complete' : session.payment_status !== 'paid') return null;

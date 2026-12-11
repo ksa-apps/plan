@@ -1,5 +1,6 @@
 // GET -> the signed-in user's profile, quiz answers and check-ins
-import { send, currentUid, ksaDate } from '../lib/util.js';
+import { send, currentUid, ksaDate, sessionCookie } from '../lib/util.js';
+import { accessLink } from '../lib/accounts.js';
 import { db } from '../lib/db.js';
 
 export default async function handler(req, res) {
@@ -9,9 +10,11 @@ export default async function handler(req, res) {
     const u = await db.one('users', { id: uid });
     if (!u) return send(res, 401, { error: 'auth' });
     const checkins = await db.list('checkins', `user_id=eq.${uid}&select=day,count,triggers&order=day.asc`);
+    res.setHeader('Set-Cookie', sessionCookie(uid)); // rolling session: active users never get logged out
     return send(res, 200, {
       email: u.email, status: u.status, plan: u.plan, start_date: u.start_date, today: ksaDate(),
       quiz: u.quiz || {}, checkins, can_manage: !!u.stripe_customer,
+      access_link: accessLink(uid),
     });
   } catch (e) {
     console.error('me', e.message);

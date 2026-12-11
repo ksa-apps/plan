@@ -8,6 +8,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نَفَس">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Noto+Naskh+Arabic:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
@@ -62,6 +64,7 @@ async function load() {
   derive();
   $('#tabs').hidden = false; $('#sosBtn').hidden = false;
   go(location.hash.slice(1) || 'home');
+  if (!standalone && !store.get('access_saved') && me.access_link) openSaveAccess();
 }
 
 function derive() {
@@ -168,7 +171,8 @@ const views = {
       <div class="row" style="margin-top:8px"><span class="muted">الاشتراك</span><span>${planName} · ${me.status === 'active' ? 'نشط' : 'غير نشط'}</span></div>
       <div class="row" style="margin-top:8px"><span class="muted">بداية الخطة</span><span dir="ltr">${esc(me.start_date)}</span></div></div>
     ${me.can_manage ? '<button class="cta" data-act="portal">إدارة الاشتراك (تغيير أو إلغاء)</button>' : ''}
-    <div class="card"><h3>ثبّت التطبيق على جوالك</h3><p class="muted small" style="margin:0">آيفون: افتح الموقع في سفاري ← زر المشاركة ← "إضافة إلى الشاشة الرئيسية".<br>أندرويد: من قائمة كروم ← "تثبيت التطبيق".</p></div>
+    <div class="card"><h3 style="margin-top:0">🔑 رابط دخولك الخاص</h3><p class="muted small" style="margin:0 0 10px">يدخلك لخطتك من أي جوال أو متصفح. لا تشاركه مع أحد.</p>${accessBlock()}</div>
+    <div class="card"><h3 style="margin-top:0">📲 ثبّت نَفَس على شاشتك</h3>${homeSteps()}</div>
     <p style="text-align:center"><a href="/api/logout">تسجيل الخروج</a></p>
     <p class="note" style="text-align:center">${esc(HEALTH_NOTE)}</p>`;
   },
@@ -196,6 +200,55 @@ async function saveToday(patch) {
     if (r.ok) { derive(); toast('تم الحفظ ✓'); if ((location.hash.slice(1) || 'home') === 'home') go('home'); }
     else toast('ما انحفظ، حاول مرة ثانية');
   }, 600);
+}
+
+// ---------- private access link + home screen ----------
+const UA = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(UA);
+const inApp = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Snapchat|TikTok|musical_ly/i.test(UA);
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; document.querySelectorAll('[data-act=install]').forEach(b => { b.hidden = false; }); });
+addEventListener('appinstalled', () => { fbq('trackCustom', 'app_installed'); toast('تم التثبيت ✓'); });
+
+const waHref = () => 'https://wa.me/?text=' + encodeURIComponent('🔑 رابط دخولي لتطبيق نَفَس (خاص فيني، لا أشاركه مع أحد):\n' + me.access_link);
+const chromeHref = () => { const u = new URL(me.access_link); return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;end`; };
+
+function homeSteps() {
+  if (standalone) return '<p class="small" style="margin:0">✅ نَفَس مثبت على شاشتك الرئيسية.</p>';
+  if (isIOS && inApp) return '<p class="small muted" style="margin:0">أنت الحين داخل متصفح فيسبوك أو إنستقرام. افتح رابطك من واتساب (بيفتح في سفاري)، بعدين اضغط زر المشاركة <b>⬆️</b> تحت ← <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>';
+  if (isIOS) return '<p class="small muted" style="margin:0">اضغط زر المشاركة <b>⬆️</b> تحت ← <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>«إضافة»</b>. أول مرة تفتحه من الشاشة، الصق رابطك من واتساب.</p>';
+  if (isAndroid && inApp) return `<a class="cta" style="display:block;text-align:center;text-decoration:none" href="${esc(chromeHref())}">افتح في كروم</a><p class="small muted" style="margin:6px 0 0">بعدها من قائمة كروم <b>⋮</b> اختر <b>«تثبيت التطبيق»</b>.</p>`;
+  return `<button class="cta" data-act="install" ${installEvt ? '' : 'hidden'}>📲 ثبّت التطبيق</button><p class="small muted" style="margin:6px 0 0">أو من قائمة المتصفح <b>⋮</b> ← <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>`;
+}
+
+function accessBlock() {
+  return `<a class="cta" style="display:block;text-align:center;text-decoration:none;background:#25D366;color:#06051a" href="${esc(waHref())}" target="_blank" rel="noopener" data-wa>💬 أرسل الرابط لنفسي في واتساب</a>
+    <p class="small muted" style="margin:6px 0 0">في واتساب اختر المحادثة مع نفسك <b>(أنت)</b>.</p>
+    <button class="btn" data-act="copy" style="margin-top:10px">📋 انسخ الرابط</button>`;
+}
+
+function openSaveAccess() {
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'saveModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+  m.innerHTML = `<div style="max-width:440px;width:100%;text-align:start;overflow:auto;max-height:92dvh">
+    <h1 style="text-align:center">خطوة أخيرة قبل ما تبدأ 🔑</h1>
+    <p class="muted">احفظ رابط دخولك الخاص. هو مفتاحك لخطتك لو فتحت من جوال ثاني أو متصفح ثاني.</p>
+    <div class="card"><h3 style="margin-top:0">١. أرسله لنفسك</h3>${accessBlock()}</div>
+    <div class="card"><h3 style="margin-top:0">٢. حط نَفَس على شاشتك الرئيسية</h3>${homeSteps()}</div>
+    <button class="cta" data-act="saved">تم، حفظته ✓</button>
+    <p class="note" style="text-align:center">تلقى الرابط بعدين في «حسابي».</p></div>`;
+  document.body.appendChild(m);
+  fbq('trackCustom', 'save_access_view');
+}
+
+async function copyLink() {
+  try { await navigator.clipboard.writeText(me.access_link); }
+  catch {
+    const ta = document.createElement('textarea'); ta.value = me.access_link; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  toast('انسخ الرابط ✓ احفظه في مكان آمن');
 }
 
 function openLesson(i) {
@@ -234,6 +287,7 @@ function openSOS() {
 }
 
 document.addEventListener('click', async e => {
+  if (e.target.closest('[data-wa]')) { fbq('trackCustom', 'save_access_wa'); store.set('access_saved', 1); return; }
   const t = e.target.closest('button,[data-tab]'); if (!t) return;
   if (t.dataset.tab) return go(t.dataset.tab);
   if (t.id === 'sosBtn') return openSOS();
@@ -250,6 +304,9 @@ document.addEventListener('click', async e => {
     $('#cnt').textContent = num(c);
     return saveToday({ count: c });
   }
+  if (act === 'copy') return copyLink();
+  if (act === 'saved') { store.set('access_saved', 1); $('#saveModal')?.remove(); fbq('trackCustom', 'save_access_done'); return toast('ممتاز، يلا نبدأ 💪'); }
+  if (act === 'install' && installEvt) { installEvt.prompt(); const c = await installEvt.userChoice.catch(() => ({})); if (c.outcome === 'accepted') installEvt = null; return; }
   if (act === 'portal') {
     t.disabled = true;
     const r = await fetch('/api/portal', { method: 'POST' });

@@ -8,6 +8,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نَفَس">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Noto+Naskh+Arabic:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>
@@ -16,8 +18,14 @@
   <div class="brand" style="font-size:44px;text-align:center">نَفَس</div>
   <p class="muted" style="text-align:center;margin-top:0">برنامجك لترك التدخين بدون ما تعتمد على قوة الإرادة</p>
   <div class="banner" id="msg" hidden></div>
+  <form id="p" class="card" novalidate>
+    <h2>عندك رابط دخولك؟</h2>
+    <p class="muted small" style="margin:0">افتح واتساب، انسخ رابط دخولك اللي أرسلته لنفسك، والصقه هنا.</p>
+    <input id="link" class="field" type="url" inputmode="url" autocomplete="off" placeholder="الصق الرابط هنا">
+    <button class="cta" type="submit">ادخل</button>
+  </form>
   <form id="f" class="card" novalidate>
-    <h2>تسجيل الدخول</h2>
+    <h2>أو ادخل بالإيميل</h2>
     <p class="muted small" style="margin:0">اكتب الإيميل اللي اشتركت فيه، ونرسل لك رابط دخول.</p>
     <label for="email" class="small" style="display:block;margin-top:10px">الإيميل</label>
     <input id="email" class="field" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required>
@@ -32,6 +40,15 @@ const q = new URLSearchParams(location.search);
 if (q.has('expired')) show('الرابط انتهى أو مستخدم من قبل. اطلب رابط جديد.');
 if (q.has('pending')) show('دفعك قيد التأكيد. بيوصلك إيميل فيه رابط الدخول خلال دقائق.', true);
 fetch('/api/me').then(r => { if (r.ok) location.replace('/app'); }).catch(() => {});
+const pf = document.getElementById('p');
+pf.onsubmit = e => {
+  e.preventDefault();
+  const raw = pf.link.value.trim();
+  let t = null;
+  try { t = new URL(raw.match(/https?:\/\/\S+/)?.[0] || raw).searchParams.get('t'); } catch {}
+  if (!t) return show('الرابط مو صحيح. انسخ الرابط كامل من رسالة واتساب.');
+  location.href = '/api/verify?t=' + encodeURIComponent(t);
+};
 f.onsubmit = async e => {
   e.preventDefault();
   const email = f.email.value.trim();
