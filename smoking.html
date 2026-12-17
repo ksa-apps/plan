@@ -384,7 +384,7 @@ function render(){
   h=cfg.result(state)+dock('احصل على خطتي');
  }else if(s.type==='price'){
   const code=SELLS?'':(state.name?`${state.name}-إطلاق`:'');
-  h=`<div class="promo"><span>🎁 خصم الإطلاق محجوز لك</span></div><h2 style="text-align:center">${s.q}</h2>${code?`<div class="code"><span>كود الخصم المطبق</span><b>${esc(code)}</b></div>`:''}${planCards(s.plans)}${s.note?`<p class="note" style="text-align:center">${s.note}</p>`:''}${SELLS?`<p class="note" style="text-align:center;font-size:12px">يتجدد تلقائيًا وتقدر تلغي أي وقت. بالاشتراك توافق على <a href="${APP_ORIGIN}/terms" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">الشروط وسياسة الاسترجاع</a>.</p>`:''}`;
+  h=`<div class="promo"><span>🎁 خصم الإطلاق محجوز لك</span></div><h2 style="text-align:center">${s.q}</h2>${code?`<div class="code"><span>كود الخصم المطبق</span><b>${esc(code)}</b></div>`:''}${planCards(s.plans)}${s.note?`<p class="note" style="text-align:center">${s.note}</p>`:''}${SELLS?`<p class="note" style="text-align:center;font-size:13px;margin-bottom:2px">🔒 دفع آمن · Apple Pay · Visa · Mastercard</p><p class="note" style="text-align:center;font-size:12px">يتجدد تلقائيًا وتقدر تلغي أي وقت. بالاشتراك توافق على <a href="${APP_ORIGIN}/terms" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">الشروط وسياسة الاسترجاع</a>.</p>`:''}`;
  }else if(s.type==='paywall'){
   track('quiz_complete',{},true);track('CompleteRegistration',{step:'quiz_complete'});
   const code=SELLS?'':(state.name?`${state.name}-إطلاق`:'إطلاق');
