@@ -217,7 +217,7 @@ smoking:{theme:'livra',counter:true,
    tips:[['خطة على حسب محفزاتك','نبدأ باللحظة اللي تدخن فيها أكثر، مو بكل شي مرة وحدة.'],['بدائل جاهزة','لكل محفز بديل بسيط تجربه وقت الرغبة.'],['تقليل تدريجي','بدون ما تعاني من أول يوم.']]},
   {type:'gate',title:'برنامجك جاهز.',sub:'افتح برنامجك الشخصي بإدخال إيميلك أو رقم الواتساب.',ph:'الإيميل أو رقم الواتساب',btn:'افتح برنامجي'},
   {type:'result'},
-  {type:'price',q:'اختر خطتك',note:'ضمان استرجاع خلال ٣٠ يوم',plans:[{n:'شهر',p:49,days:30},{n:'٣ شهور',p:99,days:90,rec:true},{n:'سنة',d:'خصم الإطلاق',p:199,old:399,days:365}]},
+  {type:'price',q:'ابدأ خطتك اليوم',note:'ضمان استرجاع خلال ٣٠ يوم',plans:[{n:'برنامج نَفَس كامل',d:'خطة ١٤ يوم · دفعة وحدة · بدون اشتراك',p:49,total:true}]},
   {type:'done'}],
  result(s){
   const k=s.kind||[];const what=k.length===1&&k[0]==='شيشة'?'الشيشة':(k.length===1&&k[0].startsWith('فيب')?'الفيب':'التدخين');
@@ -341,7 +341,7 @@ const dock=(label,id,dis)=>`<div class="dock"><button class="cta" id="${id||'con
 const radio=cfg.theme==='gracen';
 
 function planCards(plans){
- return plans.map((p,k)=>`<button class="price${p.rec?' rec':''}" data-k="${k}">${p.rec?'<span class="tag">الأكثر اختيارًا</span>':''}<span class="rad" aria-hidden="true"></span><span><b>${p.n}</b><small>${p.old?`<s>${ar(p.old)}</s>`:''}${ar(p.p)} ر.س${p.d?' · '+p.d:''}</small></span>${p.days?`<span class="pd"><strong>${(p.p/p.days).toLocaleString('ar-SA',{maximumFractionDigits:2,minimumFractionDigits:2})}</strong><span>ر.س باليوم</span></span>`:'<span></span>'}</button>`).join('');
+ return plans.map((p,k)=>`<button class="price${p.rec?' rec':''}" data-k="${k}">${p.rec?'<span class="tag">الأكثر اختيارًا</span>':''}<span class="rad" aria-hidden="true"></span><span><b>${p.n}</b><small>${p.total?(p.d||''):`${p.old?`<s>${ar(p.old)}</s>`:''}${ar(p.p)} ر.س${p.d?' · '+p.d:''}`}</small></span>${p.total?`<span class="pd"><strong>${ar(p.p)}</strong><span>ر.س</span></span>`:p.days?`<span class="pd"><strong>${(p.p/p.days).toLocaleString('ar-SA',{maximumFractionDigits:2,minimumFractionDigits:2})}</strong><span>ر.س باليوم</span></span>`:'<span></span>'}</button>`).join('');
 }
 
 function render(){
@@ -384,7 +384,7 @@ function render(){
   h=cfg.result(state)+dock('احصل على خطتي');
  }else if(s.type==='price'){
   const code=SELLS?'':(state.name?`${state.name}-إطلاق`:'');
-  h=`<div class="promo"><span>🎁 خصم الإطلاق محجوز لك</span></div><h2 style="text-align:center">${s.q}</h2>${code?`<div class="code"><span>كود الخصم المطبق</span><b>${esc(code)}</b></div>`:''}${planCards(s.plans)}${s.note?`<p class="note" style="text-align:center">${s.note}</p>`:''}${SELLS?`<p class="note" style="text-align:center;font-size:13px;margin-bottom:2px">🔒 دفع آمن · Apple Pay · Visa · Mastercard</p><p class="note" style="text-align:center;font-size:12px">يتجدد تلقائيًا وتقدر تلغي أي وقت. بالاشتراك توافق على <a href="${APP_ORIGIN}/terms" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">الشروط وسياسة الاسترجاع</a>.</p>`:''}`;
+  h=`${SELLS?'':'<div class="promo"><span>🎁 خصم الإطلاق محجوز لك</span></div>'}<h2 style="text-align:center">${s.q}</h2>${code?`<div class="code"><span>كود الخصم المطبق</span><b>${esc(code)}</b></div>`:''}${planCards(s.plans)}${s.note?`<p class="note" style="text-align:center">${s.note}</p>`:''}${SELLS?`<p class="note" style="text-align:center;font-size:13px;margin-bottom:2px">🔒 دفع آمن · Apple Pay · Visa · Mastercard</p><p class="note" style="text-align:center;font-size:12px">دفعة وحدة، بدون اشتراك ولا تجديد. بالدفع توافق على <a href="${APP_ORIGIN}/terms" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">الشروط وسياسة الاسترجاع</a>.</p>`:''}`;
  }else if(s.type==='paywall'){
   track('quiz_complete',{},true);track('CompleteRegistration',{step:'quiz_complete'});
   const code=SELLS?'':(state.name?`${state.name}-إطلاق`:'إطلاق');
@@ -402,16 +402,36 @@ function contactOk(v,emailOnly){const m=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),p=/
 // Real checkout (only when CHECKOUT_API is set and this funnel sells live). Empty = fake-door waitlist.
 const CHECKOUT_API = 'https://nafas-livid.vercel.app/api/checkout';
 const LIVE_FUNNELS = ['smoking'];
-const PLAN_KEYS = {49:'m1',99:'m3',199:'y1'};
+const PLAN_KEYS = {49:'once'};
+function payHeadsUp(p,pending){
+ const d=document.createElement('dialog');d.id='payGo';
+ d.innerHTML=`<h2 style="margin-top:0">خطوة أخيرة 🔒</h2>
+ <p style="margin:0 0 8px">بننقلك لصفحة الدفع الآمنة من <b>Stripe</b> (شركة دفع عالمية):</p>
+ <ul style="margin:0 0 12px;padding-inline-start:20px;line-height:1.9">
+  <li>الصفحة بالإنجليزي، عادي 👍</li>
+  <li>ادفع بـ <b>Apple Pay</b> أو بطاقة <b>Visa</b> أو <b>Mastercard</b></li>
+  <li>بطاقة مدى عليها شعار Visa أو Mastercard؟ تشتغل</li>
+  <li><b>${p.p} ر.س</b> دفعة وحدة، بدون اشتراك</li>
+  <li>ضمان استرجاع خلال ٣٠ يوم</li>
+ </ul>
+ <button class="cta" id="payGoBtn">متابعة للدفع</button>
+ <p style="text-align:center;margin:10px 0 0"><button id="payGoBack" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit">رجوع</button></p>`;
+ document.body.appendChild(d);d.showModal();track('pay_headsup',{},true);
+ d.querySelector('#payGoBack').onclick=()=>{d.close();d.remove()};
+ d.querySelector('#payGoBtn').onclick=async e=>{
+  const b=e.currentTarget;b.disabled=true;b.textContent='جاري فتح صفحة الدفع…';track('pay_continue',{},true);
+  try{const url=await pending;try{sessionStorage.setItem('resume_'+FUNNEL,JSON.stringify({i,state}))}catch(_){}location.href=url}
+  catch(_){b.disabled=false;b.textContent='متابعة للدفع';alert('صار خطأ في فتح صفحة الدفع. حاول مرة ثانية.')}
+ };
+}
 function choosePlan(p){state.plan=p.n;state.plan_price=p.p;track('InitiateCheckout',{value:p.p,currency:'SAR',content_name:p.n});sendLead({step:'price_click'});
  const key=PLAN_KEYS[p.p];
  if(CHECKOUT_API&&LIVE_FUNNELS.includes(FUNNEL)&&key){
-  document.querySelectorAll('button.price').forEach(b=>{b.disabled=true});
   const vid=state._vid||(state._vid='v_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
   const quiz=Object.fromEntries(Object.entries(state).filter(([k])=>!k.startsWith('_')));
-  fetch(CHECKOUT_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:key,contact:state.contact||'',quiz,vid})})
-   .then(r=>r.json()).then(j=>{if(!j.url)throw 0;try{sessionStorage.setItem('resume_'+FUNNEL,JSON.stringify({i,state}))}catch(e){}location.href=j.url})
-   .catch(()=>{document.querySelectorAll('button.price').forEach(b=>{b.disabled=false});alert('صار خطأ في فتح صفحة الدفع. حاول مرة ثانية.')});
+  const pending=fetch(CHECKOUT_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:key,contact:state.contact||'',quiz,vid})}).then(r=>r.json()).then(j=>{if(!j.url)throw 0;return j.url});
+  pending.catch(()=>{});
+  payHeadsUp(p,pending);
   return;
  }
  next()}

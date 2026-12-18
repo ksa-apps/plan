@@ -20,6 +20,10 @@ export default async function handler(req, res) {
     } else if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {
       const status = event.type.endsWith('deleted') ? 'canceled' : (STATUS[o.status] || o.status);
       await db.update('users', { stripe_sub: o.id }, { status });
+    } else if (event.type === 'charge.refunded' && o.refunded && o.customer && !o.invoice) {
+      // full refund of a one-time purchase -> access ends (subscriptions are handled by the events above)
+      const u = await db.one('users', { stripe_customer: o.customer });
+      if (u && !u.stripe_sub) await db.update('users', { id: u.id }, { status: 'canceled' });
     } else if (event.type === 'invoice.payment_failed' && o.subscription) {
       await db.update('users', { stripe_sub: o.subscription }, { status: 'past_due' });
     }

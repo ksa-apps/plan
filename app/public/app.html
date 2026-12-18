@@ -99,7 +99,7 @@ const views = {
     const pct = S.base.n ? Math.min(100, Math.round(today.count / Math.max(1, S.base.n) * 100)) : 0;
     const allTrig = Object.keys(TRIGGERS);
     return `
-    ${me.status !== 'active' ? `<div class="banner">اشتراكك غير نشط. ${me.can_manage ? '<button class="btn" data-act="portal">جدد اشتراكك</button>' : ''}</div>` : ''}
+    ${me.status !== 'active' ? `<div class="banner">${me.can_manage ? 'اشتراكك غير نشط. <button class="btn" data-act="portal">جدد اشتراكك</button>' : 'وصولك للبرنامج غير نشط. للمساعدة راسلنا على ' + SUPPORT_EMAIL}</div>` : ''}
     <div class="card glow">
       <div class="row"><h2 style="margin:0">${esc(S.phase.name)}</h2><span class="pill">${S.day >= QUIT_DAY ? '🎯 بعد يوم الترك' : `يوم الترك: اليوم ${ar(QUIT_DAY)}`}</span></div>
       <p class="muted small" style="margin:6px 0 0">${esc(S.phase.desc)}</p>
@@ -165,7 +165,7 @@ const views = {
   },
 
   account() {
-    const planName = { m1: 'شهري', m3: '٣ شهور', y1: 'سنوي' }[me.plan] || '—';
+    const planName = { m1: 'شهري', m3: '٣ شهور', y1: 'سنوي', once: 'البرنامج كامل (دفعة وحدة)' }[me.plan] || '—';
     return `<h1 style="margin-top:14px">حسابي</h1>
     <div class="card"><div class="row"><span class="muted">الإيميل</span><span dir="ltr">${esc(me.email)}</span></div>
       <div class="row" style="margin-top:8px"><span class="muted">الاشتراك</span><span>${planName} · ${me.status === 'active' ? 'نشط' : 'غير نشط'}</span></div>
@@ -174,7 +174,7 @@ const views = {
     <div class="card"><h3 style="margin-top:0">🔑 ${me.has_password ? 'غيّر كلمة المرور' : 'اختر كلمة مرور'}</h3>${pwForm(me.has_password ? 'احفظ كلمة المرور الجديدة' : 'احفظ كلمة المرور')}</div>
     <div class="card"><h3 style="margin-top:0">🔗 رابط دخول احتياطي</h3><p class="muted small" style="margin:0 0 10px">يدخلك بدون كلمة مرور. احفظه عندك ولا تشاركه مع أحد.</p>${accessBlock()}</div>
     <div class="card"><h3 style="margin-top:0">📲 ثبّت نَفَس على شاشتك</h3>${homeSteps()}</div>
-    <div class="card"><h3 style="margin-top:0">💬 تحتاج مساعدة؟</h3><p class="muted small" style="margin:0">للاسترجاع (خلال ٣٠ يوم من أول دفعة) أو أي سؤال، راسلنا من إيميلك المسجل:</p>
+    <div class="card"><h3 style="margin-top:0">💬 تحتاج مساعدة؟</h3><p class="muted small" style="margin:0">للاسترجاع (خلال ٣٠ يوم من الدفع) أو أي سؤال، راسلنا من إيميلك المسجل:</p>
       <p style="margin:8px 0 0"><a dir="ltr" href="mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('نَفَس — ' + me.email)}">${SUPPORT_EMAIL}</a></p>
       <p class="small" style="margin:10px 0 0"><a href="/terms">الشروط وسياسة الاسترجاع</a> · <a href="/privacy">الخصوصية</a></p></div>
     <p style="text-align:center"><a href="/api/logout">تسجيل الخروج</a></p>

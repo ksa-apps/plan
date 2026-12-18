@@ -40,12 +40,21 @@ export const PLANS = {
   m1: { lookup: 'nafas_m1', sar: 49, label: 'شهر', interval: 'month', count: 1 },
   m3: { lookup: 'nafas_m3', sar: 99, label: '٣ شهور', interval: 'month', count: 3 },
   y1: { lookup: 'nafas_y1', sar: 199, label: 'سنة', interval: 'year', count: 1 },
+  // One-time payment for the full program (no subscription). Uses the Nafas product of nafas_m1.
+  once: { sar: 49, label: 'البرنامج كامل', oneTime: true },
 };
+
+let productCache = null;
+export async function nafasProduct() {
+  if (productCache) return productCache;
+  const r = await stripe('GET', 'prices', { 'lookup_keys[]': PLANS.m1.lookup, limit: 1 });
+  return (productCache = r.data?.[0]?.product || null);
+}
 
 const priceCache = {};
 export async function priceId(plan) {
   const p = PLANS[plan];
-  if (!p) return null;
+  if (!p || !p.lookup) return null;
   if (priceCache[plan]) return priceCache[plan];
   const r = await stripe('GET', 'prices', { 'lookup_keys[]': p.lookup, active: 'true', limit: 1 });
   return (priceCache[plan] = r.data?.[0]?.id || null);
