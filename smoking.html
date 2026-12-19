@@ -431,7 +431,11 @@ function choosePlan(p){state.plan=p.n;state.plan_price=p.p;track('InitiateChecko
   const quiz=Object.fromEntries(Object.entries(state).filter(([k])=>!k.startsWith('_')));
   const pending=fetch(CHECKOUT_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:key,contact:state.contact||'',quiz,vid})}).then(r=>r.json()).then(j=>{if(!j.url)throw 0;return j.url});
   pending.catch(()=>{});
-  payHeadsUp(p,pending);
+  document.querySelectorAll('button.price').forEach(b=>{b.disabled=true});
+  const sel=document.querySelector('button.price[data-k]');if(sel)sel.querySelector('b').textContent='لحظات…';
+  track('pay_continue',{},true);
+  pending.then(url=>{try{sessionStorage.setItem('resume_'+FUNNEL,JSON.stringify({i,state}))}catch(_){}location.href=url})
+   .catch(()=>{alert('صار خطأ في فتح صفحة التجربة. حاول مرة ثانية.');render()});
   return;
  }
  next()}
