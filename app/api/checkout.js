@@ -38,6 +38,21 @@ export default async function handler(req, res) {
         payment_intent_data: { statement_descriptor_suffix: 'NAFAS', metadata: { vid: id, plan } },
         custom_text: { submit: { message: 'دفعة وحدة بدون اشتراك أو تجديد. ضمان استرجاع خلال ٣٠ يوم: aestheticssimple@gmail.com — الشروط: ' + appUrl('/terms') } },
       });
+    } else if (P.trialDays) {
+      const price = await priceId(plan);
+      if (!price) throw new Error('price not set up');
+      session = await stripe('POST', 'checkout/sessions', {
+        ...common,
+        mode: 'subscription',
+        line_items: { 0: { price, quantity: 1 } },
+        payment_method_collection: 'always',
+        subscription_data: {
+          trial_period_days: String(P.trialDays),
+          trial_settings: { end_behavior: { missing_payment_method: 'cancel' } },
+          metadata: { vid: id, plan },
+        },
+        custom_text: { submit: { message: `مجانًا ${P.trialDays} أيام، وما راح نخصم شي اليوم. بعدها ${P.sar} ر.س شهريًا تلقائيًا حتى تلغي. تقدر تلغي أي وقت قبل نهاية التجربة من «حسابي» في التطبيق. للمساعدة: aestheticssimple@gmail.com — الشروط: ` + appUrl('/terms') } },
+      });
     } else {
       const price = await priceId(plan);
       if (!price) throw new Error('price not set up');

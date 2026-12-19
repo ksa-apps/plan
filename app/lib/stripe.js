@@ -42,6 +42,8 @@ export const PLANS = {
   y1: { lookup: 'nafas_y1', sar: 199, label: 'سنة', interval: 'year', count: 1 },
   // One-time payment for the full program (no subscription). Uses the Nafas product of nafas_m1.
   once: { sar: 49, label: 'البرنامج كامل', oneTime: true },
+  // 3-day free trial (card required), then the 49 SAR monthly price
+  trial: { lookup: 'nafas_m1', sar: 49, label: 'شهري بعد تجربة مجانية', interval: 'month', count: 1, trialDays: 3 },
 };
 
 let productCache = null;

@@ -15,6 +15,8 @@ export default async function handler(req, res) {
       email: u.email, status: u.status, plan: u.plan, start_date: u.start_date, today: ksaDate(),
       quiz: u.quiz || {}, checkins, can_manage: !!(u.stripe_customer && u.stripe_sub), has_password: !!u.pw_hash,
       access_link: accessLink(uid),
+      trial_ends: u.plan === 'trial' && u.created_at && Date.parse(u.created_at) + 3 * 864e5 > Date.now()
+        ? new Date(Date.parse(u.created_at) + 3 * 864e5).toISOString() : null,
     });
   } catch (e) {
     console.error('me', e.message);

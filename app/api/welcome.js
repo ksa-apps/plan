@@ -11,8 +11,9 @@ export default async function handler(req, res) {
     const session = await stripe('GET', `checkout/sessions/${sid}`);
     const user = await activateFromCheckout(session);
     if (!user) return retry();
-    const value = PLANS[session.metadata?.plan]?.sar || '';
-    return redirect(res, appUrl(`/app?new=1&v=${value}&tx=${encodeURIComponent(sid.slice(-12))}`), [sessionCookie(user.id)]);
+    const P = PLANS[session.metadata?.plan] || {};
+    const value = P.sar || '';
+    return redirect(res, appUrl(`/app?new=1&v=${value}${P.trialDays ? '&trial=1' : ''}&tx=${encodeURIComponent(sid.slice(-12))}`), [sessionCookie(user.id)]);
   } catch (e) {
     console.error('welcome', e.message);
     return retry();

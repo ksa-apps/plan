@@ -49,7 +49,8 @@ const qp = new URLSearchParams(location.search);
 if (qp.get('new') === '1') {
   const tx = qp.get('tx') || 'x';
   if (!store.get('purchased_' + tx)) {
-    fbq('track', 'Purchase', { value: Number(qp.get('v')) || 0, currency: 'SAR', content_name: 'nafas' }, { eventID: 'p_' + tx });
+    if (qp.get('trial')) fbq('track', 'StartTrial', { value: Number(qp.get('v')) || 0, currency: 'SAR', predicted_ltv: Number(qp.get('v')) || 0, content_name: 'nafas' }, { eventID: 't_' + tx });
+    else fbq('track', 'Purchase', { value: Number(qp.get('v')) || 0, currency: 'SAR', content_name: 'nafas' }, { eventID: 'p_' + tx });
     store.set('purchased_' + tx, 1);
   }
   history.replaceState(null, '', '/app');
@@ -165,10 +166,11 @@ const views = {
   },
 
   account() {
-    const planName = { m1: 'شهري', m3: '٣ شهور', y1: 'سنوي', once: 'البرنامج كامل (دفعة وحدة)' }[me.plan] || '—';
+    const planName = { m1: 'شهري', m3: '٣ شهور', y1: 'سنوي', once: 'البرنامج كامل (دفعة وحدة)', trial: me.trial_ends ? 'تجربة مجانية' : 'شهري' }[me.plan] || '—';
     return `<h1 style="margin-top:14px">حسابي</h1>
     <div class="card"><div class="row"><span class="muted">الإيميل</span><span dir="ltr">${esc(me.email)}</span></div>
       <div class="row" style="margin-top:8px"><span class="muted">الاشتراك</span><span>${planName} · ${me.status === 'active' ? 'نشط' : 'غير نشط'}</span></div>
+      ${me.trial_ends ? `<p class="small" style="margin:10px 0 0">🎁 تجربتك المجانية تنتهي <b>${new Date(me.trial_ends).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })}</b>. بعدها ٤٩ ر.س شهريًا تلقائيًا. ما تبي تكمل؟ ألغِ قبلها من «إدارة الاشتراك» تحت.</p>` : ''}
       <div class="row" style="margin-top:8px"><span class="muted">بداية الخطة</span><span dir="ltr">${esc(me.start_date)}</span></div></div>
     ${me.can_manage ? '<button class="cta" data-act="portal">إدارة الاشتراك (تغيير أو إلغاء)</button>' : ''}
     <div class="card"><h3 style="margin-top:0">🔑 ${me.has_password ? 'غيّر كلمة المرور' : 'اختر كلمة مرور'}</h3>${pwForm(me.has_password ? 'احفظ كلمة المرور الجديدة' : 'احفظ كلمة المرور')}</div>
