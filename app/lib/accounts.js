@@ -1,6 +1,6 @@
 import { db } from './db.js';
 import { sendEmail } from './notify.js';
-import { env, ksaDate, sign, normPhone } from './util.js';
+import { env, ksaDate, sign, normPhone, langOf, localDate } from './util.js';
 import { EMAIL } from '../public/content.js';
 
 export const appUrl = (p = '') => `${(env('APP_URL') || (env('VERCEL_PROJECT_PRODUCTION_URL') ? 'https://' + env('VERCEL_PROJECT_PRODUCTION_URL') : '')).replace(/\/$/, '')}${p}`;
@@ -37,7 +37,7 @@ export async function activateFromCheckout(session) {
     await db.update('users', { id: user.id }, patch);
     user = { ...user, ...patch };
   } else {
-    user = await db.insert('users', { ...patch, quiz: lead?.quiz || {}, start_date: ksaDate() });
+    user = await db.insert('users', { ...patch, quiz: lead?.quiz || {}, start_date: localDate(langOf(patch.plan)) });
   }
 
   if (!user.welcomed) {

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06051a">
+<title>Souffle — Connexion</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Souffle">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>:root{--hf:"Fraunces",Georgia,serif;--bf:"Plus Jakarta Sans",system-ui,sans-serif}.field{text-align:left}</style>
+</head>
+<body>
+<main class="wrap" style="padding-top:12vh;max-width:440px">
+  <div class="brand" style="font-size:44px;text-align:center">Souffle</div>
+  <p class="muted" style="text-align:center;margin-top:0">Ton programme pour arrêter de fumer sans compter sur la volonté</p>
+  <div class="banner" id="msg" hidden></div>
+  <form id="f" class="card" novalidate>
+    <h2>Connexion</h2>
+    <label for="email" class="small" style="display:block;margin-top:6px">Email</label>
+    <input id="email" class="field" type="email" inputmode="email" autocomplete="username" placeholder="nom@exemple.fr" required>
+    <label for="pw" class="small" style="display:block">Mot de passe</label>
+    <input id="pw" class="field" type="password" autocomplete="current-password" required>
+    <button class="cta" type="submit">Se connecter</button>
+    <p class="small" style="text-align:center;margin:12px 0 0"><button type="button" class="link" id="forgot" style="background:none;border:0;color:inherit;text-decoration:underline">Mot de passe oublié ?</button></p>
+  </form>
+  <form id="p" class="card" novalidate hidden>
+    <h2>Mot de passe oublié ?</h2>
+    <p class="muted small" style="margin:0">Si tu as gardé ton lien de connexion de secours, colle-le ici puis change ton mot de passe dans « Compte ».</p>
+    <input id="link" class="field" type="url" inputmode="url" autocomplete="off" placeholder="Colle le lien ici">
+    <button class="cta" type="submit">Se connecter avec le lien</button>
+    <p class="muted small" id="support" style="margin:10px 0 0">Pas de lien ? Écris-nous depuis ton email d'inscription à <a href="mailto:aestheticssimple@gmail.com?subject=Souffle%20-%20mot%20de%20passe%20oubli%C3%A9">aestheticssimple@gmail.com</a> et on te redonne l'accès.</p>
+  </form>
+  <p class="note" style="text-align:center"><a href="/fr/conditions">Conditions</a> · <a href="/fr/confidentialite">Confidentialité</a></p>
+  <p class="note" style="text-align:center">Pas encore de compte ? <a href="https://ksa-apps.github.io/plan/arreter.html">Faire le test gratuit</a></p>
+</main>
+<script>
+const msg = document.getElementById('msg'), f = document.getElementById('f');
+const show = (t, ok) => { msg.hidden = false; msg.textContent = t; msg.style.background = ok ? 'rgb(54 209 196/.12)' : ''; msg.style.borderColor = ok ? 'rgb(54 209 196/.4)' : ''; };
+const q = new URLSearchParams(location.search);
+if (q.has('expired')) show('Ce lien a expiré ou a déjà été utilisé.');
+if (q.has('pending')) {
+  const sid = q.get('sid'), n = +q.get('n') || 0;
+  if (sid && n < 6) { show('On confirme ton inscription… un instant.', true); setTimeout(() => location.replace(`/api/welcome?sid=${encodeURIComponent(sid)}&n=${n}`), 3000); }
+  else show("Ton inscription est bien reçue mais la confirmation prend du retard. Actualise dans une minute, ou écris-nous.", true);
+}
+fetch('/api/me').then(r => { if (r.ok) location.replace('/fr/app'); }).catch(() => {});
+const pf = document.getElementById('p');
+pf.onsubmit = e => {
+  e.preventDefault();
+  const raw = pf.link.value.trim();
+  let t = null;
+  try { t = new URL(raw.match(/https?:\/\/\S+/)?.[0] || raw).searchParams.get('t'); } catch {}
+  if (!t) return show("Ce lien n'est pas valide. Copie le lien en entier.");
+  location.href = '/api/verify?t=' + encodeURIComponent(t);
+};
+document.getElementById('forgot').onclick = () => { pf.hidden = false; pf.scrollIntoView({ behavior: 'smooth' }); };
+f.onsubmit = async e => {
+  e.preventDefault();
+  const email = f.email.value.trim(), password = f.pw.value;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show('Entre un email valide.');
+  if (!password) return show('Entre ton mot de passe.');
+  const b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Connexion…';
+  const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) }).catch(() => null);
+  b.disabled = false; b.textContent = 'Se connecter';
+  if (r && r.ok) return location.replace('/fr/app');
+  if (r && r.status === 429) return show('Trop de tentatives. Attends un quart d\'heure et réessaie.');
+  show(r && r.status === 401 ? "Email ou mot de passe incorrect. Si tu n'as pas encore choisi de mot de passe, utilise « Mot de passe oublié ? »." : 'Une erreur est survenue, réessaie.');
+};
+</script>
+</body>
+</html>

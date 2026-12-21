@@ -62,6 +62,7 @@ async function load() {
   if (r.status === 401) { location.href = '/'; return; }
   if (!r.ok) { $('#view').innerHTML = '<div class="banner">صار خطأ في التحميل. حاول بعد شوي.</div>'; return; }
   me = await r.json();
+  if (me.lang === 'fr') { location.replace('/fr/app'); return; }
   derive();
   $('#tabs').hidden = false; $('#sosBtn').hidden = false;
   go(location.hash.slice(1) || 'home');

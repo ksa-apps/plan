@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrêter de fumer — test gratuit</title>
+<meta name="claude:search" content="A mobile Arabic quiz funnel in the style of top app onboardings: one question per screen, section labels, a progress bar, an analysis screen with pop-up questions, an email gate, a personal result and a plans screen that ends on an honest early-access waitlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: each funnel borrows the mood of the winner it follows
+   IDEA: a native app's first-run flow, one decision per screen
+   PICTURE: the current card; hero images where the winners use them
+   COLOUR and TYPE: theme set per funnel (Livra night, Gracen cream, Calm white, Saudi green)
+   LAYOUT: single centred column, max 480px, sticky header with progress */
+:root{--bg:#fff;--card:#fff;--ink:#16171a;--muted:#5d6168;--line:#e3e1dc;--acc:#1d6fd6;--cta:#1d6fd6;--ctaInk:#fff;--soft:rgb(29 111 214/.1);--hf:"Fraunces",Georgia,serif;--bf:"Plus Jakarta Sans",system-ui,sans-serif;--r:16px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--bf);overflow-x:clip;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.t-livra{--bg:#06051a;--card:#141233;--ink:#f3f2ff;--muted:#a9a6c9;--line:#2a2752;--acc:#8b7bff;--cta:linear-gradient(90deg,#8b6bff,#36d1c4);--soft:rgb(139 123 255/.14);--hf:"Fraunces",Georgia,serif;--r:14px}
+.t-gracen{--bg:#fbf7f1;--card:#ffffff;--ink:#1b2621;--muted:#5f6b65;--line:#ece6dc;--acc:#1f4b3b;--cta:#1f4b3b;--soft:rgb(31 75 59/.08);--hf:"Cairo","IBM Plex Sans Arabic",sans-serif;--r:14px}
+.t-calm{--bg:#ffffff;--card:#ffffff;--ink:#1e2430;--muted:#5d6676;--line:#dfe3ea;--acc:#4f6fd6;--cta:#4f6fd6;--soft:rgb(79 111 214/.08);--r:12px}
+.t-ksa{--bg:#f4f7f5;--card:#ffffff;--ink:#11231a;--muted:#55665d;--line:#dde6e0;--acc:#0b7a44;--cta:#0b7a44;--soft:rgb(11 122 68/.09);--hf:"Cairo","IBM Plex Sans Arabic",sans-serif;--r:14px}
+.top{position:sticky;top:0;z-index:3;background:var(--bg)}
+.bar{max-width:480px;margin:0 auto;display:grid;grid-template-columns:72px 1fr 72px;align-items:center;padding:10px 12px 6px}
+.back{justify-self:start;border:0;background:none;color:var(--muted);font:inherit;font-size:15px;padding:8px;min-height:44px;cursor:pointer}
+.back[hidden]{visibility:hidden;display:block}
+.brand{justify-self:center;font:700 19px var(--hf);color:var(--acc);letter-spacing:0}
+.t-livra .brand{background:linear-gradient(90deg,#a48bff,#36d1c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.count{justify-self:end;font-size:13px;color:var(--muted);white-space:nowrap}
+.track{max-width:480px;margin:0 auto;height:4px;background:var(--line);position:relative}
+.t-gracen .track,.t-ksa .track{height:5px;border-radius:9px;max-width:440px;margin-top:4px}
+.fill{height:100%;width:0;background:var(--acc);transition:width .35s;border-radius:9px}
+.t-livra .fill{background:linear-gradient(90deg,#8b6bff,#36d1c4)}
+.dot{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--line);transform:translate(50%,-50%)}
+.dot.on{background:var(--acc);border-color:var(--acc)}
+main{max-width:480px;margin:0 auto;padding:6px 18px 110px}
+.screen{animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sec{margin:16px 0 0;text-align:center;font-size:12px;font-weight:700;color:var(--acc)}
+h1{font:700 clamp(26px,7vw,32px)/1.3 var(--hf);margin:14px 0 8px;text-wrap:balance}
+h2{font:700 23px/1.45 var(--hf);margin:16px 0 6px;text-wrap:balance}
+.t-gracen h1,.t-gracen h2,.t-calm h1,.t-ksa h1{text-align:center}
+.sub{color:var(--muted);margin:0 0 16px}
+.t-gracen .sub,.t-calm .sub{text-align:center}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:13px 16px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:500;text-align:start;cursor:pointer;transition:border-color .15s,background .15s}
+.t-gracen .opt{border:1px solid var(--line);box-shadow:0 1px 3px rgb(0 0 0/.05)}
+.opt:hover{border-color:var(--acc)}
+.opt:focus-visible,.cta:focus-visible,input:focus-visible,.age:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt.on{border-color:var(--acc);background:var(--soft)}
+.opt .ic{flex:none;font-size:20px}
+.opt .txt{flex:1}
+.opt .rad{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #b9c0bb;display:grid;place-items:center}
+.opt.on .rad{border-color:var(--acc)}.opt.on .rad::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.opt .box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:#fff}
+.opt.on .box{background:var(--acc);border-color:var(--acc)}
+.opt.right{border-color:#1f9d55;background:rgb(31 157 85/.12)}
+.opt.wrong{border-color:#d63b3b;background:rgb(214 59 59/.1)}
+.opt[disabled]{cursor:default}
+.dock{position:fixed;inset:auto 0 0 0;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:2}
+.dock .cta{max-width:444px;margin:0 auto}
+.cta{display:block;width:100%;min-height:54px;margin-top:18px;border:0;border-radius:var(--r);background:var(--cta);color:var(--ctaInk);font:700 17px var(--bf);cursor:pointer}
+.t-gracen .cta{border-radius:99px}
+.t-livra .cta{box-shadow:0 6px 24px rgb(110 110 255/.35)}
+.cta[disabled]{opacity:.35;cursor:default}
+.link{display:block;margin:12px auto 0;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;min-height:44px}
+.hero{width:100%;aspect-ratio:4/3;border-radius:20px;overflow:hidden;margin:8px 0 4px;background:var(--soft);display:grid;place-items:center;font-size:72px}
+.hero img,.arch img,.age img,.splash img{width:100%;height:100%;object-fit:cover;display:block}
+.arch{width:min(220px,60vw);aspect-ratio:3/4;margin:20px auto 6px;border-radius:999px 999px 18px 18px;overflow:hidden;background:linear-gradient(160deg,#2c5a48,#183a2e);display:grid;place-items:center;font-size:64px}
+.splash{width:min(300px,78vw);aspect-ratio:1;margin:18px auto 0;display:grid;place-items:center;font-size:96px}
+.splash img{object-fit:contain}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.age{border:0;padding:0;border-radius:14px;overflow:hidden;background:#efe9df;cursor:pointer;display:flex;flex-direction:column;font:inherit}
+.age .ph{aspect-ratio:1/1;display:grid;place-items:center;font-size:54px}
+.age .lb{background:var(--acc);color:#fff;font-weight:700;font-size:14px;padding:9px 6px;text-align:center}
+.small{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
+.label{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--acc);margin-top:-2px}
+.info{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:16px}
+.info p{margin:0}
+.quote{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px;font:600 19px/1.6 var(--hf);text-align:center}
+.sign{display:grid;place-items:center;height:150px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-top:12px}
+.expl{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--soft);font-size:16px}
+input.field{width:100%;min-height:54px;margin-top:16px;padding:12px 16px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font:inherit;font-size:17px}
+input.ltr{direction:ltr;text-align:left}.back{white-space:nowrap}
+.err{color:#e04848;font-size:14px;margin-top:6px;min-height:20px}
+.lock{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-top:6px}
+/* loading */
+.lbars{display:grid;gap:18px;margin-top:24px}
+.lb-row{display:grid;gap:6px}
+.lb-head{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
+.lb-head span:last-child{color:var(--muted);font-weight:500}
+.lb-track{height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.lb-track i{display:block;height:100%;width:0;background:var(--acc);border-radius:9px;transition:width .15s linear}
+.t-livra .lb-track i{background:linear-gradient(90deg,#8b6bff,#36d1c4)}
+.checks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px}
+.checks li{display:flex;gap:10px;align-items:center;color:var(--muted)}
+.checks li.done{color:var(--ink)}
+.checks li span{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px}
+.checks li.done span{border:0;color:#36d1c4;font-size:16px}
+.tip{margin-top:26px;padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--card);min-height:112px}
+.t-livra .tip{border-color:#4b3fa8;background:rgb(20 18 51/.85)}
+.tip b{display:block;margin-bottom:4px}
+.tip p{margin:0;color:var(--muted);font-size:15px}
+.netbg{position:fixed;inset:auto 0 0 0;height:45vh;z-index:-1;opacity:.7;background:radial-gradient(circle at 20% 70%,#4b3fd1 0 2px,transparent 3px),radial-gradient(circle at 60% 80%,#4b3fd1 0 2px,transparent 3px),radial-gradient(circle at 85% 60%,#4b3fd1 0 2px,transparent 3px),linear-gradient(transparent,rgb(40 30 140/.45));}
+.modal{position:fixed;inset:0;z-index:9;background:rgb(0 0 0/.35);display:grid;place-items:center;padding:18px}
+.modal .box2{background:var(--card);color:var(--ink);border-radius:20px;padding:22px;max-width:360px;width:100%;text-align:center}
+.modal small{display:block;color:var(--muted);font-size:13px}
+.modal .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.modal .row button{min-height:50px;border-radius:99px;border:0;font:700 16px var(--bf);cursor:pointer}
+.modal .no{background:var(--line);color:var(--ink)}.modal .yes{background:var(--acc);color:#fff}
+/* result + paywall */
+.big{font:800 clamp(42px,12vw,60px)/1.1 var(--hf);color:var(--acc);margin:6px 0;text-align:center}
+.t-livra .big{background:linear-gradient(90deg,#a48bff,#36d1c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.meter{height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.meter i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.plan{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.plan li{display:flex;gap:10px;align-items:flex-start}
+.plan li::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;display:grid;place-items:center;margin-top:3px}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+.warn{font-size:15px;margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.promo{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -18px 8px;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.promo button{border:0;border-radius:99px;background:var(--cta);color:#fff;font:700 14px var(--bf);padding:8px 16px;min-height:40px;cursor:pointer}
+.code{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--soft);border:1px dashed var(--acc);font-size:14px}
+.code b{direction:ltr;font-size:15px}
+.price{position:relative;display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:12px;width:100%;min-height:76px;padding:16px;margin-top:12px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;text-align:start}
+.price.rec{border:2px solid var(--acc)}
+.price .rad{width:20px;height:20px;border-radius:50%;border:2px solid #b9c0bb}
+.price.rec .rad{border:6px solid var(--acc)}
+.price .tag{position:absolute;top:-11px;inset-inline-start:14px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:20px}
+.price b{font-size:16px}.price small{display:block;color:var(--muted);font-size:13px}
+.price s{color:var(--muted);margin-inline-end:6px}
+.pd{text-align:center;white-space:nowrap}.pd strong{display:block;font-size:19px}.pd span{font-size:12px;color:var(--muted)}
+.done-ico{font-size:72px;text-align:center;margin-top:24px}
+footer{max-width:480px;margin:0 auto;padding:0 16px 32px;text-align:center}
+dialog{max-width:440px;border:0;border-radius:20px;padding:22px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+#consent{position:fixed;inset:auto 10px 12px 10px;z-index:20;max-width:460px;margin:0 auto;background:#fff;color:#111;border-radius:16px;padding:14px 16px;font-size:13px;line-height:1.5;box-shadow:0 8px 30px rgb(0 0 0/.45)}
+#consent .r{display:flex;gap:8px;margin-top:10px}#consent button{flex:1;min-height:42px;border-radius:99px;border:1px solid #111;background:#fff;color:#111;font:700 14px var(--bf);cursor:pointer}#consent button.y{background:#111;color:#fff}
+</style>
+<header class="top" id="top"><div class="bar"><button class="back" id="back" hidden aria-label="Retour">← Retour</button><span class="brand" id="brand"></span><span class="count" id="count"></span></div><div class="track" id="track"><div class="fill" id="fill"></div></div></header>
+<main id="app" aria-live="polite"></main>
+<footer><button class="link" id="privBtn">Confidentialité</button></footer>
+<dialog id="priv"><h2 style="margin-top:0">Confidentialité</h2><p>On utilise tes réponses et ton email pour construire ton plan et gérer ton compte. Le paiement passe par Stripe : on ne voit jamais ta carte. Avec ton accord, on mesure nos publicités via le pixel Meta. On ne vend pas tes données, et tu peux demander leur suppression à tout moment à <a href="mailto:aestheticssimple@gmail.com">aestheticssimple@gmail.com</a>.<br><br><a href="https://nafas-livid.vercel.app/fr/confidentialite" target="_blank" rel="noopener">Politique de confidentialité</a> · <a href="https://nafas-livid.vercel.app/fr/conditions" target="_blank" rel="noopener">Conditions et remboursement</a></p><button class="cta" id="privClose">OK</button></dialog>
+
+<script>
+{
+/* ====== SETTINGS ====== */
+const PIXEL_ID = '1168015845620203';
+const LEAD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbylHuhKMCHdRvh5ScmNaz0IxQ_hPSS8HEkOksOuM5DLs27iPjpD-5dKhRxPE9-C81Wbhg/exec';
+const BRAND = 'Souffle';
+const FUNNEL = 'smoking_fr';
+const SELLS = true;
+const APP_ORIGIN = 'https://nafas-livid.vercel.app';
+const PRICE = 8.99, TRIAL_DAYS = 3;
+/* ====================== */
+
+const ar=n=>Number(n).toLocaleString('fr-FR');
+const eur=n=>Number(n).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=(src,fb)=>`<img src="${src}" alt="" onerror="this.replaceWith(document.createTextNode('${fb}'))">`;
+const SIGNS={};
+
+const F={
+smoking_fr:{theme:'livra',counter:true,
+ screens:[
+  {id:'gender',type:'hook',img:'img/smoking-hero.jpg',fb:'🧠',title:'Arrête de fumer sans compter sur la volonté',sub:'Découvre tes déclencheurs en 2 minutes et reçois un plan fait pour toi',lead:'Pour commencer :',opts:['Homme','Femme'],row:true,grad:true},
+  {id:'goal',type:'single',q:"Qu'est-ce que tu veux le plus en arrêtant de fumer ?",opts:['Être en meilleure santé','Me sentir maître de moi',"Avoir plus d'énergie","Économiser de l'argent","Montrer l'exemple à mes enfants",'Être moins stressé(e)']},
+  {id:'kind',type:'multi',q:'Tu fumes quoi ?',hint:'Choisis tout ce qui correspond',opts:['Cigarettes','Tabac à rouler','Vape / cigarette électronique','Plusieurs à la fois']},
+  {id:'amount',type:'single',q:'Combien de cigarettes par jour, environ ?',opts:['Moins de 5 cigarettes','5 à 10','11 à 20',"Plus d'un paquet"]},
+  {id:'years',type:'single',q:'Depuis combien de temps tu fumes ?',opts:["Moins d'un an",'1 à 5 ans','5 à 10 ans','Plus de 10 ans']},
+  {id:'wake',type:'single',q:'Au réveil, combien de temps avant ta première cigarette ?',opts:['Moins de 5 minutes','6 à 30 minutes','Plus de 30 minutes']},
+  {type:'info',img:'img/smoking-mind.jpg',fb:'🎧',title:"Fumer est une habitude avant d'être une dépendance",body:"Le café, la fin du repas, les bouchons, la pause… Ton cerveau a associé la cigarette à ces moments. C'est pour ça que la volonté seule suffit rarement. Ton plan agit directement sur ces déclencheurs.",btn:'Continuer'},
+  {id:'triggers',type:'multi',q:"Quand l'envie est-elle la plus forte ?",hint:'Choisis tout ce qui correspond',opts:['Avec le café du matin','Après les repas','Au travail, quand je stresse','En voiture','En soirée, entre amis',"Quand je m'ennuie"]},
+  {id:'after',type:'single',q:'Comment tu te sens après une cigarette ?',opts:['Plus calme','Coupable','Rien de spécial','Je ne sais pas']},
+  {id:'tries',type:'single',q:"Combien de fois as-tu déjà essayé d'arrêter ?",opts:['Jamais','Une ou deux fois','3 fois ou plus',"J'ai arrêté de compter"]},
+  {id:'relapse',type:'single',q:"Qu'est-ce qui t'a fait reprendre la dernière fois ?",opts:['Le stress','Les soirées entre amis',"L'envie trop forte",'La prise de poids','Je ne sais plus']},
+  {type:'info',title:'Rechuter fait partie du chemin',body:"La plupart des ex-fumeurs ont essayé plusieurs fois avant de réussir. La différence : ils connaissaient leurs déclencheurs et avaient une alternative prête pour chaque moment.",btn:'Continuer'},
+  {id:'fear',type:'single',q:'Quelle est ta plus grande crainte en arrêtant ?',opts:['Prendre du poids','Être irritable et stressé(e)','Échouer encore une fois','Perdre ma pause à moi',"Être mis(e) à l'écart par mes amis fumeurs"]},
+  {id:'spend',type:'single',q:'Combien dépenses-tu en tabac par semaine ?',opts:['Moins de 30 €','30 à 60 €','60 à 100 €','Plus de 100 €']},
+  {id:'mins',type:'single',q:'Combien de minutes par jour peux-tu consacrer au plan ?',opts:['5 minutes','10 minutes','15 minutes']},
+  {id:'reward',type:'single',q:'Imagine que tu as réussi. Comment tu te récompenses ?',sub:'Dans les moments difficiles, pense à cette récompense.',opts:["🏖️ Partir en voyage avec l'argent économisé","🍽️ Un bon resto avec ceux qui m'ont soutenu","🎁 M'offrir un cadeau dont je rêve",'👨‍👩‍👧 Une sortie spéciale en famille']},
+  {type:'loading',style:'checks',title:'Tout est prêt ! On prépare ton plan…',steps:['Analyse de tes réponses','Calcul de ton Jour J sans tabac',"Une alternative pour chaque moment difficile"],
+   tips:[['Un plan basé sur tes déclencheurs',"On commence par le moment où tu fumes le plus, pas par tout à la fois."],['Des alternatives prêtes',"Pour chaque déclencheur, une alternative simple à essayer au moment de l'envie."],['Réduction progressive','Sans souffrir dès le premier jour.']]},
+  {type:'gate',email:true,title:'Ton programme est prêt.',sub:'Entre ton email pour ouvrir ton programme personnel.',ph:'Ton email',btn:'Ouvrir mon programme',lockline:'Tes données restent confidentielles. Pas de spam.'},
+  {type:'result'},
+  {type:'price',q:'Commence ton essai gratuit',note:'3 jours gratuits · annulable à tout moment',plans:[{n:'Essaie Souffle gratuitement 3 jours',d:'puis 8,99 €/mois · sans engagement',p:PRICE,trial:TRIAL_DAYS}]},
+  {type:'done'}],
+ result(s){
+  const k=s.kind||[];const what=k.length===1&&k[0].startsWith('Vape')?'la vape':'la cigarette';
+  const trig=((s.triggers||[])[0]||'certains moments de ta journée').toLowerCase();
+  const mid=[20,45,80,120][F.smoking_fr.screens.find(x=>x.id==='spend').opts.indexOf(s.spend)]||45;
+  return `<h2>Ton plan pour arrêter ${what} est prêt</h2>
+   <div class="info"><p><b>Ton profil de fumeur :</b> envie liée à « ${esc(trig)} »</p></div>
+   <p class="note" style="text-align:center;margin-bottom:0">Tu pourrais économiser environ</p><div class="big">${ar(mid*52)} €</div><p class="note" style="text-align:center;margin-top:0">par an</p>
+   <ul class="plan"><li>Étape 1 : comprendre tes déclencheurs</li><li>Étape 2 : réduction progressive</li><li>Étape 3 : tes 30 premiers jours sans tabac</li></ul>`}
+}
+};
+
+/* ---- consent (CNIL): the Meta pixel only loads after "Accepter" ---- */
+let consent=null;try{consent=JSON.parse(localStorage.getItem('consent_ads'))}catch(e){}
+function loadPixel(){if(!PIXEL_ID||window.fbq)return;
+ !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+ fbq('init',PIXEL_ID);fbq('track','PageView');fbq('track','ViewContent',{content_name:FUNNEL});}
+if(consent==='yes')loadPixel();
+else if(consent!=='no'){
+ const c=document.createElement('div');c.id='consent';c.setAttribute('role','dialog');c.setAttribute('aria-label','Cookies');
+ c.innerHTML='On utilise un cookie de mesure (Meta) pour savoir si nos publicités fonctionnent. Tes réponses ne sont jamais partagées. <button class="link" style="display:inline;margin:0;min-height:0;color:#111;font-size:13px" data-c="more">En savoir plus</button><div class="r"><button data-c="no">Refuser</button><button class="y" data-c="yes">Accepter</button></div>';
+ document.body.appendChild(c);
+ c.onclick=e=>{const v=e.target.dataset&&e.target.dataset.c;if(!v)return;if(v==='more'){document.getElementById('priv').showModal();return}
+  consent=v;try{localStorage.setItem('consent_ads',JSON.stringify(v))}catch(_){}c.remove();if(v==='yes'){loadPixel();if(typeof started!=='undefined'&&started)track('quiz_start',{},true)}};
+}
+
+const cfg=F[FUNNEL],S=cfg.screens,state={};
+document.body.classList.add('t-'+cfg.theme);
+document.getElementById('brand').textContent=BRAND;
+let i=0;const hist=[];
+const app=document.getElementById('app');
+const isQ=s=>['single','multi','scale','test','quote','name','info','welcome'].includes(s.type);
+const qIdx=S.map((s,k)=>k).filter(k=>isQ(S[k]));
+
+/* ---- tracking (pixel loads only with consent, see above) ---- */
+const track=(ev,data,custom)=>{try{if(window.fbq)fbq(custom?'trackCustom':'track',ev,Object.assign({funnel:FUNNEL},data||{}))}catch(e){}};
+const sendLead=extra=>{if(!LEAD_ENDPOINT)return;try{fetch(LEAD_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({funnel:FUNNEL,time:new Date().toString(),page:location.href},state,extra||{}))})}catch(e){}};
+let started=false;const start=()=>{if(!started){started=true;track('quiz_start',{},true);track('CustomizeProduct',{step:'quiz_start'});sendLead({step:'quiz_start'})}};
+let gated=false;
+
+/* ---- progress ---- */
+function progress(){
+ const s=S[i],pos=qIdx.indexOf(i),hideTop=['splash','agepick','hook'].includes(s.type)&&!hist.length;
+ const p=s.type==='done'?100:pos>=0?Math.round(pos/qIdx.length*100):Math.round(qIdx.filter(k=>k<i).length/qIdx.length*100);
+ document.getElementById('fill').style.width=p+'%';
+ document.getElementById('track').style.visibility=['loading','gate','result','price','paywall','capture','done','splash'].includes(s.type)||hideTop?'hidden':'visible';
+ document.getElementById('count').textContent=cfg.counter&&pos>=0?`${ar(pos+1)} / ${ar(qIdx.length)}`:'';
+ document.getElementById('back').hidden=!hist.length||['loading','done','splash'].includes(s.type);
+ const tr=document.getElementById('track');tr.querySelectorAll('.dot').forEach(d=>d.remove());
+ if(cfg.dots){const secs=[];S.forEach((x,k)=>{if(x.sec&&!secs.find(z=>z.sec===x.sec))secs.push({sec:x.sec,k})});
+  secs.slice(1).forEach(z=>{const d=document.createElement('i');d.className='dot'+(i>=z.k?' on':'');d.style.left=Math.round(qIdx.indexOf(z.k)/qIdx.length*100)+'%';tr.appendChild(d)});
+  const end=document.createElement('i');end.className='dot'+(s.type==='done'?' on':'');end.style.left='100%';tr.appendChild(end);}
+}
+function go(n){hist.push(i);i=n;render();window.scrollTo(0,0)}
+const next=()=>go(i+1);
+document.getElementById('back').onclick=()=>{if(hist.length){i=hist.pop();render()}};
+const answer=(id,v)=>{state[id]=v;start();setTimeout(next,230)};
+const sec=s=>s.sec?`<p class="sec">${s.sec}</p>`:'';
+const dock=(label,id,dis)=>`<div class="dock"><button class="cta" id="${id||'cont'}"${dis?' disabled':''}>${label}</button></div>`;
+const radio=cfg.theme==='gracen';
+
+function planCards(plans){
+ return plans.map((p,k)=>`<button class="price" data-k="${k}"><span class="rad" aria-hidden="true"></span><span><b>${p.n}</b><small>${p.d||''}</small></span><span class="pd"><strong>Gratuit</strong><span>${ar(p.trial)} jours</span></span></button>`).join('');
+}
+
+function render(){
+ const s=S[i];progress();let h='';
+ if(s.type==='hook'){
+  h=`<div class="hero" aria-hidden="true">${img(s.img,s.fb)}</div><h1>${s.title}</h1><p class="sub">${s.sub}</p>${s.lead?`<p style="margin:0;font-weight:700">${s.lead}</p>`:''}<div class="${s.row?'grid2':'opts'}" style="margin-top:12px">${s.opts.map((o,k)=>`<button class="${s.grad?'cta':'opt'}" style="${s.grad?'margin:0':''}" data-k="${k}">${o}</button>`).join('')}</div>`;
+ }else if(s.type==='agepick'){
+  h=`<h1>${s.title}</h1><span class="label">${s.label}</span><div class="grid2">${s.opts.map(([l,src],k)=>`<button class="age" data-k="${k}"><span class="ph">${img(src,'🧑🏻')}</span><span class="lb">${l}</span></button>`).join('')}</div>${s.minor?'<button class="link" id="minor">J\'ai moins de 18 ans</button>':''}<p class="small">${s.small}</p>`;
+ }else if(s.type==='splash'){
+  h=`<div class="splash" aria-hidden="true">${img(s.img,s.fb)}</div><h2 style="text-align:center">${s.title}</h2><div class="lb-row" style="margin-top:18px"><div class="lb-head"><span>Chargement…</span><span id="sp">0 %</span></div><div class="lb-track"><i id="spb"></i></div></div>`;
+ }else if(s.type==='welcome'){
+  h=`<div class="arch" aria-hidden="true">${img(s.img,s.fb)}</div><h1>${s.title}</h1><p class="sub">${s.sub}</p><p class="small">🔒 ${s.small}</p>${dock('Continuer')}`;
+ }else if(s.type==='single'){
+  h=`${sec(s)}${s.lead?`<p class="sub" style="margin:14px 0 0">${s.lead}</p>`:''}<h2>${s.q}</h2>${s.sub?`<p class="sub">${s.sub}</p>`:''}<div class="opts">${s.opts.map((o,k)=>`<button class="opt${state[s.id]===o?' on':''}" data-k="${k}"><span class="txt">${o}</span>${radio?'<span class="rad"></span>':''}</button>`).join('')}</div>${s.small?`<p class="small">${s.small}</p>`:''}`;
+ }else if(s.type==='multi'){
+  const cur=state[s.id]||[];
+  h=`${sec(s)}<h2>${s.q}</h2><p class="sub">${s.hint||''}</p><div class="opts">${s.opts.map((o,k)=>`<button class="opt${cur.includes(o)?' on':''}" data-k="${k}" aria-pressed="${cur.includes(o)}"><span class="box">✓</span><span class="txt">${o}</span></button>`).join('')}</div>${dock('Continuer','cont',!cur.length)}`;
+ }else if(s.type==='scale'){
+  const L=['Jamais','Parfois','Souvent','Toujours'];
+  h=`${sec(s)}<p class="sub" style="margin:14px 0 0">Es-tu d'accord avec cette phrase ?</p><h2>«${s.q}»</h2><div class="opts">${L.map((o,k)=>`<button class="opt${state[s.id]===k?' on':''}" data-k="${k}"><span class="txt">${o}</span>${radio?'<span class="rad"></span>':''}</button>`).join('')}</div>`;
+ }else if(s.type==='quote'){
+  h=`${sec(s)}<h2>${s.q}</h2><div class="quote">${s.quote}</div><div class="opts">${s.opts.map((o,k)=>`<button class="opt${state[s.id]===o?' on':''}" data-k="${k}"><span class="txt">${o}</span>${radio?'<span class="rad"></span>':''}</button>`).join('')}</div>`;
+ }else if(s.type==='info'){
+  const pic=s.img?(s.arch?`<div class="arch" aria-hidden="true">${img(s.img,s.fb)}</div>`:`<div class="hero" aria-hidden="true">${img(s.img,s.fb)}</div>`):'';
+  h=`${sec(s)}${pic}<div class="${pic?'':'info'}" style="${pic?'':'margin-top:24px'}"><h2 style="${pic?'text-align:center':'margin-top:0'}">${s.title}</h2><p style="${pic?'text-align:center;color:var(--muted)':''}">${s.body}</p></div>${dock(s.btn)}`;
+ }else if(s.type==='name'){
+  h=`${sec(s)}<h2>${s.q}</h2>${s.sub?`<p class="sub">${s.sub}</p>`:''}<input class="field" id="nm" maxlength="30" autocomplete="given-name" placeholder="Ton prénom ou un pseudo" value="${esc(state.name||'')}">${s.small?`<p class="lock">🔒 ${s.small}</p>`:''}${dock('Continuer','cont',!state.name)}`;
+ }else if(s.type==='test'){
+  h=`${sec(s)}<p class="sub" style="margin:4px 0 0;text-align:center">Question ${ar(s.n)} sur ${ar(5)}</p><div class="sign">${SIGNS[s.sign]}</div><h2>${s.q}</h2><div class="opts" id="tops">${s.opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="txt">${o}</span></button>`).join('')}</div><div id="ex"></div>`;
+ }else if(s.type==='loading'){
+  const body=s.style==='checks'
+   ?`<div class="lb-track" style="margin-top:20px"><i id="lb0"></i></div><ul class="checks">${s.steps.map((t,k)=>`<li id="ck${k}"><span>◌</span>${t}</li>`).join('')}</ul>`
+   :`<div class="lbars">${s.bars.map((t,k)=>`<div class="lb-row"><div class="lb-head"><span>${t}</span><span id="lp${k}">0 %</span></div><div class="lb-track"><i id="lb${k}"></i></div></div>`).join('')}</div>`;
+  h=`${cfg.theme==='livra'?'<div class="netbg" aria-hidden="true"></div>':''}<h1 style="text-align:center">${s.title}</h1>${body}<div class="tip" id="tip"></div>`;
+ }else if(s.type==='gate'){
+  if(!gated){gated=true;track('gate_view',{},true);sendLead({step:'gate_view'})}
+  h=`<h1>${s.title}</h1><p class="sub">${s.sub}</p><form id="cap" novalidate><input class="field ltr" id="contact" ${s.email?'type="email"':'type="text" inputmode="email"'} autocomplete="email" placeholder="${s.ph}" aria-label="${s.ph}" value="${esc(state.contact||'')}"><div class="err" id="err"></div><p class="lock">🔒 ${s.lockline||'Tes données restent confidentielles.'}</p><button class="cta" type="submit">${s.btn}</button></form>`;
+ }else if(s.type==='result'){
+  track('quiz_complete',{},true);track('CompleteRegistration',{step:'quiz_complete'});
+  h=cfg.result(state)+dock('Voir mon plan');
+ }else if(s.type==='price'){
+  const end=new Date(Date.now()+TRIAL_DAYS*864e5).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  h=`<h2 style="text-align:center">${s.q}</h2>${planCards(s.plans)}${s.note?`<p class="note" style="text-align:center">${s.note}</p>`:''}<p class="note" style="text-align:center;font-size:13px;margin-bottom:2px">🔒 Paiement sécurisé · Apple Pay · Google Pay · CB · Visa · Mastercard</p><p class="note" style="text-align:center;font-size:12px">Gratuit ${TRIAL_DAYS} jours, rien n'est débité aujourd'hui. Ensuite ${eur(PRICE)} par mois (premier paiement le ${end}), renouvelé automatiquement jusqu'à résiliation. Annule depuis l'appli avant la fin de l'essai et tu ne paies rien. En t'abonnant, tu acceptes les <a href="${APP_ORIGIN}/fr/conditions" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">conditions et la politique de remboursement</a>.</p>`;
+ }else if(s.type==='done'){
+  h=`<div class="done-ico" aria-hidden="true">🎉</div><h1 style="text-align:center">C'est noté !</h1>`;
+ }
+ app.innerHTML=`<section class="screen">${h}</section>`;
+ bind(s);
+}
+
+function contactOk(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}
+const CHECKOUT_API = 'https://nafas-livid.vercel.app/api/checkout';
+function choosePlan(p){state.plan=p.n;state.plan_price=p.p;track('InitiateCheckout',{value:p.p,currency:'EUR',content_name:p.n});sendLead({step:'price_click'});
+ const vid=state._vid||(state._vid='v_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+ const quiz=Object.fromEntries(Object.entries(state).filter(([k])=>!k.startsWith('_')));
+ document.querySelectorAll('button.price').forEach(b=>{b.disabled=true});
+ const sel=document.querySelector('button.price[data-k] b');if(sel)sel.textContent='Un instant…';
+ track('pay_continue',{},true);
+ fetch(CHECKOUT_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:'fr_trial',contact:state.contact||'',quiz,vid,consent:consent==='yes'})})
+  .then(r=>r.json()).then(j=>{if(!j.url)throw 0;try{sessionStorage.setItem('resume_'+FUNNEL,JSON.stringify({i,state}))}catch(_){}location.href=j.url})
+  .catch(()=>{alert("Impossible d'ouvrir la page d'essai. Réessaie.");render()});
+}
+
+function bind(s){
+ const q=x=>app.querySelector(x);
+ if(['hook','single','quote'].includes(s.type))app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{b.classList.add('on');answer(s.id,s.opts[+b.dataset.k])});
+ if(s.type==='agepick'){
+  app.querySelectorAll('.age').forEach(b=>b.onclick=()=>answer(s.id,s.opts[+b.dataset.k][0]));
+  const m=q('#minor');if(m)m.onclick=()=>{app.innerHTML='<section class="screen"><div class="info" style="margin-top:40px"><h2 style="margin-top:0">Ce programme est réservé aux adultes</h2></div></section>'};
+ }
+ if(s.type==='scale')app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{b.classList.add('on');answer(s.id,+b.dataset.k)});
+ if(s.type==='multi'){
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=s.opts[+b.dataset.k],cur=state[s.id]||[];state[s.id]=cur.includes(o)?cur.filter(x=>x!==o):[...cur,o];b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));q('#cont').disabled=!state[s.id].length;start()});
+  q('#cont').onclick=next;
+ }
+ if(['info','welcome','result'].includes(s.type))q('#cont').onclick=()=>{start();next()};
+ if(s.type==='name'){const inp=q('#nm');inp.oninput=()=>{state.name=inp.value.trim();q('#cont').disabled=!state.name};q('#cont').onclick=next;inp.onkeydown=e=>{if(e.key==='Enter'&&state.name)next()}}
+ if(s.type==='splash'){let p=0;const t=setInterval(()=>{p+=4;q('#spb').style.width=p+'%';q('#sp').textContent=ar(p)+' %';if(p>=100){clearInterval(t);setTimeout(()=>{i++;render()},250)}},80)}
+ if(s.type==='test'){
+  const btns=[...app.querySelectorAll('#tops .opt')];
+  btns.forEach(b=>b.onclick=()=>{const k=+b.dataset.k;state[s.id]=k;start();btns.forEach(x=>x.disabled=true);btns[s.a].classList.add('right');if(k!==s.a)b.classList.add('wrong');
+   q('#ex').innerHTML=`<div class="expl"><b>${k===s.a?'Correct ✅':'Bonne réponse : '+s.opts[s.a]}</b><br>${s.ex}</div>`+dock('Suivant');q('#cont').onclick=next;q('#cont').focus()});
+ }
+ if(s.type==='loading'){
+  let tk=0;const tip=q('#tip');const showTip=()=>{const [a,b]=s.tips[tk%s.tips.length];tip.innerHTML=`<b>${a}</b><p>${b}</p>`;tk++};showTip();const tipT=setInterval(showTip,2600);
+  const finish=()=>{clearInterval(tipT);setTimeout(()=>{i++;render();window.scrollTo(0,0)},500)};
+  if(s.style==='checks'){
+   let p=0;const lis=s.steps.map((_,k)=>q('#ck'+k));
+   const t=setInterval(()=>{p+=1.2;q('#lb0').style.width=Math.min(p,100)+'%';lis.forEach((li,k)=>{if(p>=(k+1)*100/(lis.length+.3)&&!li.classList.contains('done')){li.classList.add('done');li.querySelector('span').textContent='✓'}});if(p>=100){clearInterval(t);finish()}},70);
+  }else{
+   let bar=0,p=0;const pops=[...(s.pops||[])];const popAt=[55,40];let paused=false;
+   const t=setInterval(()=>{if(paused)return;p+=2;q('#lb'+bar).style.width=Math.min(p,100)+'%';q('#lp'+bar).textContent=ar(Math.min(p,100))+' %';
+    if(pops.length&&bar<2&&p>=popAt[bar]&&!s['_p'+bar]){s['_p'+bar]=1;paused=true;const pp=pops.shift();
+     const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box2" role="dialog" aria-modal="true"><small>Pour continuer, réponds à cette question</small><h2 style="margin:6px 0 0">${pp.q}</h2><div class="row"><button class="no">Non</button><button class="yes">Oui</button></div></div>`;document.body.appendChild(m);
+     m.querySelectorAll('button').forEach(b=>b.onclick=()=>{state[pp.id]=b.classList.contains('yes')?'Oui':'Non';m.remove();paused=false});m.querySelector('.yes').focus();}
+    if(p>=100){q('#lp'+bar).textContent='✓';bar++;p=0;if(bar>=s.bars.length){clearInterval(t);finish()}}},60);
+  }
+  s._p0=s._p1=0;
+ }
+ if(s.type==='gate'||s.type==='capture'){
+  q('#cap').onsubmit=e=>{e.preventDefault();const v=q('#contact').value.trim();
+   if(!contactOk(v)){q('#err').textContent='Entre un email valide';return}
+   state.contact=v;track('Lead');sendLead({step:'lead'});next()};
+ }
+ if(s.type==='price'||s.type==='paywall'){
+  const plans=s.type==='price'?s.plans:cfg.plans;
+  app.querySelectorAll('.price').forEach(b=>b.onclick=()=>choosePlan(plans[+b.dataset.k]));
+  const j=q('#jump');if(j)j.onclick=()=>q('#plans').scrollIntoView({behavior:'smooth'});
+ }
+ }
+
+document.getElementById('privBtn').onclick=()=>document.getElementById('priv').showModal();
+document.getElementById('privClose').onclick=()=>document.getElementById('priv').close();
+try{const r=/[?&]canceled=1/.test(location.search)&&JSON.parse(sessionStorage.getItem('resume_'+FUNNEL)||'null');if(r&&S[r.i]){Object.assign(state,r.state);i=r.i;track('checkout_canceled',{},true)}}catch(e){}
+render();
+}
+</script>
+</body>
+</html>

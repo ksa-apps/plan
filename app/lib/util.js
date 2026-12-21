@@ -90,6 +90,15 @@ export function ksaDate(d = new Date()) {
   return new Date(d.getTime() + 3 * 3600e3).toISOString().slice(0, 10);
 }
 
+// User's language from their plan key (French plans start with "fr_")
+export const langOf = plan => (String(plan || '').startsWith('fr_') ? 'fr' : 'ar');
+
+// Local date for the user's market as YYYY-MM-DD (Saudi = UTC+3, France = Europe/Paris)
+export function localDate(lang, d = new Date()) {
+  if (lang === 'fr') return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  return ksaDate(d);
+}
+
 export const isEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || '').trim());
 export function normPhone(s) {
   let d = String(s || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, '');

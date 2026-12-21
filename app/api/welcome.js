@@ -5,15 +5,19 @@ import { activateFromCheckout, appUrl } from '../lib/accounts.js';
 
 export default async function handler(req, res) {
   const { sid, n } = query(req);
-  const retry = () => redirect(res, appUrl(`/?pending=1&sid=${encodeURIComponent(sid)}&n=${(parseInt(n, 10) || 0) + 1}`));
+  let home = '/';
+  const retry = () => redirect(res, appUrl(`${home}?pending=1&sid=${encodeURIComponent(sid)}&n=${(parseInt(n, 10) || 0) + 1}`));
   if (!sid || !/^cs_[A-Za-z0-9_]+$/.test(sid)) return redirect(res, appUrl('/'));
   try {
     const session = await stripe('GET', `checkout/sessions/${sid}`);
+    if (PLANS[session.metadata?.plan]?.lang === 'fr') home = '/fr';
     const user = await activateFromCheckout(session);
     if (!user) return retry();
     const P = PLANS[session.metadata?.plan] || {};
-    const value = P.sar || '';
-    return redirect(res, appUrl(`/app?new=1&v=${value}${P.trialDays ? '&trial=1' : ''}&tx=${encodeURIComponent(sid.slice(-12))}`), [sessionCookie(user.id)]);
+    const value = P.sar || P.eur || '';
+    const base = P.lang === 'fr' ? '/fr/app' : '/app';
+    const consent = session.metadata?.consent === '1' ? '&c=1' : '';
+    return redirect(res, appUrl(`${base}?new=1&v=${value}${P.trialDays ? '&trial=1' : ''}${consent}&tx=${encodeURIComponent(sid.slice(-12))}`), [sessionCookie(user.id)]);
   } catch (e) {
     console.error('welcome', e.message);
     return retry();

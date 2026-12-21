@@ -1,4 +1,4 @@
-// POST {plan:'once'|'m1'|'m3'|'y1', contact, quiz, vid} from the funnel -> {url} of Stripe Checkout
+// POST {plan:'fr_trial'|'trial'|'once'|'m1'|'m3'|'y1', contact, quiz, vid, consent} from the funnel -> {url} of Stripe Checkout
 import { cors, send, jsonBody, env, isEmail } from '../lib/util.js';
 import { stripe, PLANS, priceId, nafasProduct } from '../lib/stripe.js';
 import { db } from '../lib/db.js';
@@ -7,7 +7,7 @@ import { appUrl } from '../lib/accounts.js';
 export default async function handler(req, res) {
   if (cors(req, res)) return;
   if (req.method !== 'POST') return send(res, 405, { error: 'method' });
-  const { plan, contact = '', quiz = {}, vid } = await jsonBody(req);
+  const { plan, contact = '', quiz = {}, vid, consent } = await jsonBody(req);
   if (!PLANS[plan]) return send(res, 400, { error: 'plan' });
   const id = String(vid || '').slice(0, 64) || `v_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
@@ -21,10 +21,10 @@ export default async function handler(req, res) {
       client_reference_id: id,
       customer_email: isEmail(contact) ? contact.trim() : undefined,
       allow_promotion_codes: 'true',
-      locale: 'auto',
-      metadata: { vid: id, plan },
+      locale: P.lang === 'fr' ? 'fr' : 'auto',
+      metadata: { vid: id, plan, ...(consent ? { consent: '1' } : {}) },
       success_url: appUrl('/api/welcome?sid={CHECKOUT_SESSION_ID}'),
-      cancel_url: env('FUNNEL_URL', 'https://ksa-apps.github.io/plan/smoking.html') + '?canceled=1',
+      cancel_url: (P.lang === 'fr' ? 'https://ksa-apps.github.io/plan/arreter.html' : env('FUNNEL_URL', 'https://ksa-apps.github.io/plan/smoking.html')) + '?canceled=1',
     };
     let session;
     if (P.oneTime) {
@@ -51,7 +51,9 @@ export default async function handler(req, res) {
           trial_settings: { end_behavior: { missing_payment_method: 'cancel' } },
           metadata: { vid: id, plan },
         },
-        custom_text: { submit: { message: `مجانًا ${P.trialDays} أيام، وما راح نخصم شي اليوم. بعدها ${P.sar} ر.س شهريًا تلقائيًا حتى تلغي. تقدر تلغي أي وقت قبل نهاية التجربة من «حسابي» في التطبيق. للمساعدة: aestheticssimple@gmail.com — الشروط: ` + appUrl('/terms') } },
+        custom_text: { submit: { message: P.lang === 'fr'
+          ? `Gratuit pendant ${P.trialDays} jours, rien n'est débité aujourd'hui. Ensuite ${String(P.eur).replace('.', ',')} € par mois, renouvelé automatiquement jusqu'à résiliation. Annule à tout moment depuis l'appli avant la fin de l'essai. Aide : aestheticssimple@gmail.com — Conditions : ` + appUrl('/fr/conditions')
+          : `مجانًا ${P.trialDays} أيام، وما راح نخصم شي اليوم. بعدها ${P.sar} ر.س شهريًا تلقائيًا حتى تلغي. تقدر تلغي أي وقت قبل نهاية التجربة من «حسابي» في التطبيق. للمساعدة: aestheticssimple@gmail.com — الشروط: ` + appUrl('/terms') } },
       });
     } else {
       const price = await priceId(plan);
