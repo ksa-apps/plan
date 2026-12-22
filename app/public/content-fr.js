@@ -2,7 +2,7 @@
 // Keys match the answer options in the French quiz (arreter.html) exactly.
 
 export const BRAND = 'Souffle';
-export const SUPPORT_EMAIL = 'aestheticssimple@gmail.com';
+export const SUPPORT_EMAIL = 'souffle.programme@gmail.com';
 
 // ---------- baseline from quiz ----------
 export const BASELINE = {

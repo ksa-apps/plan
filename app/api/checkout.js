@@ -52,7 +52,7 @@ export default async function handler(req, res) {
           metadata: { vid: id, plan },
         },
         custom_text: { submit: { message: P.lang === 'fr'
-          ? `Gratuit pendant ${P.trialDays} jours, rien n'est débité aujourd'hui. Ensuite ${String(P.eur).replace('.', ',')} € par mois, renouvelé automatiquement jusqu'à résiliation. Annule à tout moment depuis l'appli avant la fin de l'essai. Aide : aestheticssimple@gmail.com — Conditions : ` + appUrl('/fr/conditions')
+          ? `Gratuit pendant ${P.trialDays} jours, rien n'est débité aujourd'hui. Ensuite ${String(P.eur).replace('.', ',')} € par mois, renouvelé automatiquement jusqu'à résiliation. Annule à tout moment depuis l'appli avant la fin de l'essai. Aide : souffle.programme@gmail.com — Conditions : ` + appUrl('/fr/conditions')
           : `مجانًا ${P.trialDays} أيام، وما راح نخصم شي اليوم. بعدها ${P.sar} ر.س شهريًا تلقائيًا حتى تلغي. تقدر تلغي أي وقت قبل نهاية التجربة من «حسابي» في التطبيق. للمساعدة: aestheticssimple@gmail.com — الشروط: ` + appUrl('/terms') } },
       });
     } else {
