@@ -290,9 +290,10 @@ function render(){
   if(!gated){gated=true;track('gate_view',{},true);sendLead({step:'gate_view'})}
   h=`<h1>${s.title}</h1><p class="sub">${s.sub}</p><form id="cap" novalidate><input class="field ltr" id="contact" ${s.email?'type="email"':'type="text" inputmode="email"'} autocomplete="email" placeholder="${s.ph}" aria-label="${s.ph}" value="${esc(state.contact||'')}"><div class="err" id="err"></div><p class="lock">🔒 ${s.lockline||'Tes données restent confidentielles.'}</p><button class="cta" type="submit">${s.btn}</button></form>`;
  }else if(s.type==='result'){
-  track('quiz_complete',{},true);track('CompleteRegistration',{step:'quiz_complete'});
+  track('quiz_complete',{},true);track('CompleteRegistration',{step:'quiz_complete'});if(!window._rv){window._rv=1;sendLead({step:'result_view'})}
   h=cfg.result(state)+dock('Voir mon plan');
  }else if(s.type==='price'){
+  if(!window._pv){window._pv=1;sendLead({step:'price_view'})}
   const end=new Date(Date.now()+TRIAL_DAYS*864e5).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
   h=`<h2 style="text-align:center">${s.q}</h2>${planCards(s.plans)}${s.note?`<p class="note" style="text-align:center">${s.note}</p>`:''}<p class="note" style="text-align:center;font-size:13px;margin-bottom:2px">🔒 Paiement sécurisé · Apple Pay · Google Pay · CB · Visa · Mastercard</p><p class="note" style="text-align:center;font-size:12px">Gratuit ${TRIAL_DAYS} jours, rien n'est débité aujourd'hui. Ensuite ${eur(PRICE)} par mois (premier paiement le ${end}), renouvelé automatiquement jusqu'à résiliation. Annule depuis l'appli avant la fin de l'essai et tu ne paies rien. En t'abonnant, tu acceptes les <a href="${APP_ORIGIN}/fr/conditions" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">conditions et la politique de remboursement</a>.</p>`;
  }else if(s.type==='done'){
