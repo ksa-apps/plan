@@ -73,6 +73,7 @@ async function load() {
   derive();
   $('#tabs').hidden = false; $('#sosBtn').hidden = false;
   go(location.hash.slice(1) || 'home');
+  if (qp.get('card') === '1' && me.has_card) { toast('✅ Carte ajoutée. Ton programme continuera après l\'essai.'); fbq('track', 'AddPaymentInfo', { currency: 'EUR', value: 8.99 }); history.replaceState(null, '', location.pathname + location.hash); }
   if (!me.has_password || (!standalone && !store.get('access_saved'))) openSaveAccess();
 }
 
@@ -102,12 +103,14 @@ function derive() {
 // ---------- views ----------
 const views = {
   home() {
+    const trialCard = me.trial_ends && me.has_card === false && Date.parse(me.trial_ends) - Date.now() < 48 * 3600e3 ? `<div class="banner">🎁 Essai gratuit jusqu'au <b>${trialEnd()}</b>. Pour garder ton programme ensuite (8,99 €/mois, sans engagement), ajoute ta carte. Sinon, l'essai s'arrête tout seul, sans frais. <button class="btn" data-act="card">Ajouter ma carte</button></div>` : '';
     const today = S.logs[me.today] || { count: 0, triggers: [] };
     const tgt = S.target, unit = S.base.unit;
     const lesson = LESSONS[Math.min(S.day, LESSONS.length) - 1];
     const pct = S.base.n ? Math.min(100, Math.round(today.count / Math.max(1, S.base.n) * 100)) : 0;
     const allTrig = Object.keys(TRIGGERS);
     return `
+    ${trialCard}
     ${me.status !== 'active' ? `<div class="banner">${me.can_manage ? 'Ton abonnement n\'est pas actif. <button class="btn" data-act="portal">Réactiver</button>' : 'Ton accès n\'est pas actif. Besoin d\'aide ? ' + SUPPORT_EMAIL}</div>` : ''}
     <div class="card glow">
       <div class="row"><h2 style="margin:0">${esc(S.phase.name)}</h2><span class="pill">${S.day >= QUIT_DAY ? '🎯 Après le Jour J' : `Jour J : jour ${ar(QUIT_DAY)}`}</span></div>
@@ -178,7 +181,8 @@ const views = {
     return `<h1 style="margin-top:14px">Mon compte</h1>
     <div class="card"><div class="row"><span class="muted">Email</span><span dir="ltr">${esc(me.email)}</span></div>
       <div class="row" style="margin-top:8px"><span class="muted">Abonnement</span><span>${planName} · ${me.status === 'active' ? 'actif' : 'inactif'}</span></div>
-      ${me.trial_ends ? `<p class="small" style="margin:10px 0 0">🎁 Ton essai gratuit se termine le <b>${new Date(me.trial_ends).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</b>. Ensuite, 8,99 € par mois automatiquement. Tu ne veux pas continuer ? Annule avant via « Gérer mon abonnement » ci-dessous.</p>` : ''}
+      ${me.trial_ends && me.has_card === false ? `<p class="small" style="margin:10px 0 0">🎁 Ton essai gratuit se termine le <b>${trialEnd()}</b>. Aucune carte n'est enregistrée : sans carte, l'essai s'arrête tout seul, sans frais. Pour continuer ensuite (8,99 € par mois, sans engagement), ajoute ta carte.</p><button class="cta" data-act="card" style="margin-top:10px">Ajouter ma carte pour continuer</button>`
+        : me.trial_ends ? `<p class="small" style="margin:10px 0 0">🎁 Ton essai gratuit se termine le <b>${trialEnd()}</b>. Ensuite, 8,99 € par mois automatiquement. Tu ne veux pas continuer ? Annule avant via « Gérer mon abonnement » ci-dessous.</p>` : ''}
       <div class="row" style="margin-top:8px"><span class="muted">Début du plan</span><span dir="ltr">${esc(me.start_date)}</span></div></div>
     ${me.can_manage ? '<button class="cta" data-act="portal">Gérer mon abonnement (modifier ou annuler)</button>' : ''}
     <div class="card"><h3 style="margin-top:0">🔑 ${me.has_password ? 'Changer de mot de passe' : 'Choisir un mot de passe'}</h3>${pwForm(me.has_password ? 'Enregistrer le nouveau mot de passe' : 'Enregistrer le mot de passe')}</div>
@@ -192,6 +196,7 @@ const views = {
   },
 };
 
+function trialEnd() { return new Date(me.trial_ends).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); }
 function go(tab) {
   if (!views[tab]) tab = 'home';
   $('#view').innerHTML = views[tab]();
@@ -330,9 +335,10 @@ document.addEventListener('click', async e => {
   if (act === 'copy') return copyLink();
   if (act === 'saved') { if (!me.has_password) return; store.set('access_saved', 1); $('#saveModal')?.remove(); fbq('trackCustom', 'save_access_done'); return toast('Super, c\'est parti 💪'); }
   if (act === 'install' && installEvt) { installEvt.prompt(); const c = await installEvt.userChoice.catch(() => ({})); if (c.outcome === 'accepted') installEvt = null; return; }
-  if (act === 'portal') {
+  if (act === 'portal' || act === 'card') {
     t.disabled = true;
-    const r = await fetch('/api/portal', { method: 'POST' });
+    if (act === 'card') fbq('trackCustom', 'add_card_click');
+    const r = await fetch('/api/portal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(act === 'card' ? { flow: 'card' } : {}) });
     const j = await r.json().catch(() => ({}));
     if (j.url) location.href = j.url; else { toast("Impossible d'ouvrir la page d'abonnement"); t.disabled = false; }
   }

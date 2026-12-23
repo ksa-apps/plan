@@ -41,20 +41,25 @@ export default async function handler(req, res) {
     } else if (P.trialDays) {
       const price = await priceId(plan);
       if (!price) throw new Error('price not set up');
-      session = await stripe('POST', 'checkout/sessions', {
+      const trialParams = {
         ...common,
         mode: 'subscription',
         line_items: { 0: { price, quantity: 1 } },
-        payment_method_collection: 'always',
+        payment_method_collection: P.noCard ? 'if_required' : 'always',
         subscription_data: {
           trial_period_days: String(P.trialDays),
           trial_settings: { end_behavior: { missing_payment_method: 'cancel' } },
           metadata: { vid: id, plan },
         },
         custom_text: { submit: { message: P.lang === 'fr'
-          ? `Gratuit pendant ${P.trialDays} jours, rien n'est débité aujourd'hui. Ensuite ${String(P.eur).replace('.', ',')} € par mois, renouvelé automatiquement jusqu'à résiliation. Annule à tout moment depuis l'appli avant la fin de l'essai. Aide : souffle.programme@gmail.com — Conditions : ` + appUrl('/fr/conditions')
+          ? `Aucune carte bancaire demandée. Souffle est gratuit pendant ${P.trialDays} jours. Pour continuer ensuite (${String(P.eur).replace('.', ',')} € par mois, sans engagement), tu ajouteras ta carte depuis l'appli. Sans carte, l'essai s'arrête tout seul, sans aucun frais. Aide : souffle.programme@gmail.com — Conditions : ` + appUrl('/fr/conditions')
           : `مجانًا ${P.trialDays} أيام، وما راح نخصم شي اليوم. بعدها ${P.sar} ر.س شهريًا تلقائيًا حتى تلغي. تقدر تلغي أي وقت قبل نهاية التجربة من «حسابي» في التطبيق. للمساعدة: aestheticssimple@gmail.com — الشروط: ` + appUrl('/terms') } },
-      });
+      };
+      if (P.lang === 'fr') {
+        try { session = await stripe('POST', 'checkout/sessions', { ...trialParams, branding_settings: { display_name: 'Souffle' } }); }
+        catch (e) { console.error('checkout branding', e.message); }
+      }
+      if (!session) session = await stripe('POST', 'checkout/sessions', trialParams);
     } else {
       const price = await priceId(plan);
       if (!price) throw new Error('price not set up');

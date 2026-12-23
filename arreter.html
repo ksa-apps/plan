@@ -188,7 +188,7 @@ smoking_fr:{theme:'livra',counter:true,
    tips:[['Un plan basé sur tes déclencheurs',"On commence par le moment où tu fumes le plus, pas par tout à la fois."],['Des alternatives prêtes',"Pour chaque déclencheur, une alternative simple à essayer au moment de l'envie."],['Réduction progressive','Sans souffrir dès le premier jour.']]},
   {type:'gate',email:true,title:'Ton programme est prêt.',sub:'Entre ton email pour ouvrir ton programme personnel.',ph:'Ton email',btn:'Ouvrir mon programme',lockline:'Tes données restent confidentielles. Pas de spam.'},
   {type:'result'},
-  {type:'price',q:'Commence ton essai gratuit',note:'3 jours gratuits · annulable à tout moment',plans:[{n:'Essaie Souffle gratuitement 3 jours',d:'puis 8,99 €/mois · sans engagement',p:PRICE,trial:TRIAL_DAYS}]},
+  {type:'price',q:'Commence ton essai gratuit',note:'3 jours gratuits · sans carte bancaire',plans:[{n:'Essaie Souffle gratuitement 3 jours',d:'sans carte · ensuite 8,99 €/mois si tu continues',p:PRICE,trial:TRIAL_DAYS}]},
   {type:'done'}],
  result(s){
   const k=s.kind||[];const what=k.length===1&&k[0].startsWith('Vape')?'la vape':'la cigarette';
@@ -295,7 +295,7 @@ function render(){
  }else if(s.type==='price'){
   if(!window._pv){window._pv=1;sendLead({step:'price_view'})}
   const end=new Date(Date.now()+TRIAL_DAYS*864e5).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-  h=`<h2 style="text-align:center">${s.q}</h2>${planCards(s.plans)}${s.note?`<p class="note" style="text-align:center">${s.note}</p>`:''}<p class="note" style="text-align:center;font-size:13px;margin-bottom:2px">🔒 Paiement sécurisé · Apple Pay · Google Pay · CB · Visa · Mastercard</p><p class="note" style="text-align:center;font-size:12px">Gratuit ${TRIAL_DAYS} jours, rien n'est débité aujourd'hui. Ensuite ${eur(PRICE)} par mois (premier paiement le ${end}), renouvelé automatiquement jusqu'à résiliation. Annule depuis l'appli avant la fin de l'essai et tu ne paies rien. En t'abonnant, tu acceptes les <a href="${APP_ORIGIN}/fr/conditions" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">conditions et la politique de remboursement</a>.</p>`;
+  h=`<h2 style="text-align:center">${s.q}</h2>${planCards(s.plans)}${s.note?`<p class="note" style="text-align:center">${s.note}</p>`:''}<p class="note" style="text-align:center;font-size:14px;margin-bottom:2px"><b>✅ Sans carte bancaire · Sans engagement</b></p><p class="note" style="text-align:center;font-size:12px">Accès complet gratuit pendant ${TRIAL_DAYS} jours, jusqu'au ${end}. Aucune carte n'est demandée maintenant. Si Souffle t'aide, tu pourras continuer pour ${eur(PRICE)} par mois en ajoutant ta carte dans l'appli. Sinon, l'essai s'arrête tout seul, sans aucun frais. En commençant, tu acceptes les <a href="${APP_ORIGIN}/fr/conditions" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">conditions et la politique de remboursement</a>.</p>`;
  }else if(s.type==='done'){
   h=`<div class="done-ico" aria-hidden="true">🎉</div><h1 style="text-align:center">C'est noté !</h1>`;
  }

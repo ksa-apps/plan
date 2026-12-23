@@ -44,7 +44,7 @@ export const PLANS = {
   once: { sar: 49, label: 'البرنامج كامل', oneTime: true },
   // 3-day free trial (card required), then the 49 SAR monthly price
   // France: 3-day free trial, then 8.99 EUR / month (product "Souffle", price lookup key souffle_m1)
-  fr_trial: { lookup: 'souffle_m1', eur: 8.99, currency: 'eur', label: 'Mensuel après essai', interval: 'month', count: 1, trialDays: 3, lang: 'fr' },
+  fr_trial: { lookup: 'souffle_m1', eur: 8.99, currency: 'eur', label: 'Mensuel après essai', interval: 'month', count: 1, trialDays: 3, lang: 'fr', noCard: true },
   trial: { lookup: 'nafas_m1', sar: 49, label: 'شهري بعد تجربة مجانية', interval: 'month', count: 1, trialDays: 3 },
 };
 
