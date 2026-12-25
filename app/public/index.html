@@ -42,6 +42,7 @@ const msg = document.getElementById('msg'), f = document.getElementById('f');
 const show = (t, ok) => { msg.hidden = false; msg.textContent = t; msg.style.background = ok ? 'rgb(54 209 196/.12)' : ''; msg.style.borderColor = ok ? 'rgb(54 209 196/.4)' : ''; };
 const q = new URLSearchParams(location.search);
 if (q.has('expired')) show('الرابط انتهى أو مستخدم من قبل. اطلب رابط جديد.');
+if (q.has('exists')) show('عندك حساب بهذا الإيميل. ادخل بكلمة المرور. ما عندك كلمة مرور؟ راسلنا: aestheticssimple@gmail.com', true);
 if (q.has('pending')) {
   const sid = q.get('sid'), n = +q.get('n') || 0;
   if (sid && n < 6) { show('نأكد دفعك… لحظات.', true); setTimeout(() => location.replace(`/api/welcome?sid=${encodeURIComponent(sid)}&n=${n}`), 3000); }

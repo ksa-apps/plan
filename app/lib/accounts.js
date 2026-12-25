@@ -2,6 +2,7 @@ import { db } from './db.js';
 import { sendEmail } from './notify.js';
 import { env, ksaDate, sign, normPhone, langOf, localDate, checkPassword } from './util.js';
 import { EMAIL } from '../public/content.js';
+import { stripe, PLANS } from './stripe.js';
 
 export const appUrl = (p = '') => `${(env('APP_URL') || (env('VERCEL_PROJECT_PRODUCTION_URL') ? 'https://' + env('VERCEL_PROJECT_PRODUCTION_URL') : '')).replace(/\/$/, '')}${p}`;
 
@@ -12,6 +13,13 @@ export function loginLink(uid) {
 // Long-lived private link the buyer saves (WhatsApp / home screen) so they can get back in without email.
 export function accessLink(uid) {
   return appUrl(`/api/verify?t=${encodeURIComponent(sign({ uid, k: 'access' }, 365 * 86400))}`);
+}
+
+// True only if this checkout created the account. An email typed at checkout proves nothing by itself,
+// so it must never open an account that already existed.
+export function createdByCheckout(user, session) {
+  return !!session.created && Date.parse(user.created_at) >= session.created * 1000
+    && (user.stripe_sub || null) === (session.subscription || null);
 }
 
 // Called by both the Stripe webhook and the post-checkout redirect. Safe to run twice.
@@ -33,6 +41,11 @@ export async function activateFromCheckout(session) {
   };
 
   let user = await db.one('users', { email });
+  if (user && PLANS[patch.plan]?.noCard && user.status === 'active' && user.stripe_sub && user.stripe_sub !== patch.stripe_sub) {
+    // This email already has a running trial or subscription: keep it untouched and drop the duplicate card-free trial.
+    try { await stripe('DELETE', `subscriptions/${patch.stripe_sub}`); } catch (e) { console.error('duplicate trial', e.message); }
+    return user;
+  }
   if (user) {
     await db.update('users', { id: user.id }, patch);
     user = { ...user, ...patch };

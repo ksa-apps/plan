@@ -1,7 +1,7 @@
 // Stripe success_url: confirm the session, log the buyer in and open the app.
-import { query, redirect, sessionCookie } from '../lib/util.js';
+import { query, redirect, sessionCookie, currentUid } from '../lib/util.js';
 import { stripe, PLANS } from '../lib/stripe.js';
-import { activateFromCheckout, appUrl } from '../lib/accounts.js';
+import { activateFromCheckout, createdByCheckout, appUrl } from '../lib/accounts.js';
 
 export default async function handler(req, res) {
   const { sid, n } = query(req);
@@ -13,6 +13,7 @@ export default async function handler(req, res) {
     if (PLANS[session.metadata?.plan]?.lang === 'fr') home = '/fr';
     const user = await activateFromCheckout(session);
     if (!user) return retry();
+    if (currentUid(req) !== user.id && !createdByCheckout(user, session)) return redirect(res, appUrl(`${home}?exists=1`));
     const P = PLANS[session.metadata?.plan] || {};
     const value = P.sar || P.eur || '';
     const base = P.lang === 'fr' ? '/fr/app' : '/app';
