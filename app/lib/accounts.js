@@ -1,6 +1,6 @@
 import { db } from './db.js';
 import { sendEmail } from './notify.js';
-import { env, ksaDate, sign, normPhone, langOf, localDate } from './util.js';
+import { env, ksaDate, sign, normPhone, langOf, localDate, checkPassword } from './util.js';
 import { EMAIL } from '../public/content.js';
 
 export const appUrl = (p = '') => `${(env('APP_URL') || (env('VERCEL_PROJECT_PRODUCTION_URL') ? 'https://' + env('VERCEL_PROJECT_PRODUCTION_URL') : '')).replace(/\/$/, '')}${p}`;
@@ -46,4 +46,22 @@ export async function activateFromCheckout(session) {
     catch (e) { console.error('welcome email', e.message); }
   }
   return user;
+}
+
+const MAX_FAILS = 8, LOCK_MIN = 15;
+// Checks email + password with the lockout rules. Returns {user} or {error: 'locked' | 'wrong'}.
+export async function passwordLogin(email, password) {
+  const user = await db.one('users', { email: String(email).toLowerCase().trim() });
+  if (user?.pw_locked_until && Date.parse(user.pw_locked_until) > Date.now()) return { error: 'locked' };
+  if (!user || !checkPassword(password, user.pw_hash)) {
+    if (user?.pw_hash) {
+      const fails = (user.pw_fails || 0) + 1;
+      await db.update('users', { id: user.id }, fails >= MAX_FAILS
+        ? { pw_fails: 0, pw_locked_until: new Date(Date.now() + LOCK_MIN * 60e3).toISOString() }
+        : { pw_fails: fails });
+    }
+    return { error: 'wrong' };
+  }
+  if (user.pw_fails) await db.update('users', { id: user.id }, { pw_fails: 0, pw_locked_until: null });
+  return { user };
 }

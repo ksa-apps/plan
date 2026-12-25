@@ -36,4 +36,9 @@ export const db = {
     const q = Object.entries(filters).map(([k, v]) => `${k}=eq.${enc(v)}`).join('&');
     return call('PATCH', `${table}?${q}`, patch);
   },
+  async remove(table, filters) {
+    const q = Object.entries(filters).map(([k, v]) => `${k}=eq.${enc(v)}`).join('&');
+    if (!q) throw new Error('db remove without filter');
+    return call('DELETE', `${table}?${q}`);
+  },
 };

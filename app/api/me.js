@@ -1,6 +1,7 @@
 // GET -> the signed-in user's profile, quiz answers and check-ins
 import { send, currentUid, sessionCookie, langOf, localDate } from '../lib/util.js';
 import { accessLink } from '../lib/accounts.js';
+import { appApi } from '../lib/appapi.js';
 import { db } from '../lib/db.js';
 import { stripe, PLANS } from '../lib/stripe.js';
 
@@ -13,6 +14,7 @@ async function hasCard(u) {
 }
 
 export default async function handler(req, res) {
+  if (req.method === 'POST') return appApi(req, res); // iOS app
   const uid = currentUid(req);
   if (!uid) return send(res, 401, { error: 'auth' });
   try {
